@@ -120,6 +120,7 @@ public partial class WineEditorViewModel(
         SelectedImageName = Path.GetFileName(filePath);
     }
 
+    // Load wine for adding or editing
     public async Task LoadWineAsync(Guid? wineId)
     {
         _editingWine = null;
@@ -209,6 +210,127 @@ public partial class WineEditorViewModel(
         }
     }
 
+    // Validate all wine inputs before saving
+    private bool ValidateWineInputs(
+        out int year,
+        out decimal percentage)
+    {
+        List<string> errors = [];
+
+        year = 0;
+        percentage = 0;
+
+        // Validate wine name
+        if (string.IsNullOrWhiteSpace(WineName))
+        {
+            errors.Add("Du måste ange vinets namn.");
+        }
+
+        // Validate description
+        if (string.IsNullOrWhiteSpace(WineDescription))
+        {
+            errors.Add("Du måste ange en beskrivning.");
+        }
+        else if (WineDescription.Trim().Length > 1000)
+        {
+            errors.Add(
+                "Beskrivningen får vara högst 1 000 tecken.");
+        }
+
+        // Validate producer
+        if (string.IsNullOrWhiteSpace(WineProducer))
+        {
+            errors.Add("Du måste ange en producent.");
+        }
+
+        // Validate country
+        if (string.IsNullOrWhiteSpace(WineCountry))
+        {
+            errors.Add("Du måste ange ett land.");
+        }
+
+        // Custom wine type is required when Other is selected
+        if (SelectedWineType == WineType.Other &&
+            string.IsNullOrWhiteSpace(CustomWineType))
+        {
+            errors.Add("Du måste ange en annan vintyp.");
+        }
+
+        // Validate grape
+        if (string.IsNullOrWhiteSpace(WineGrape))
+        {
+            errors.Add("Du måste ange en druva.");
+        }
+
+        // Validate vintage year
+        if (string.IsNullOrWhiteSpace(WineYear))
+        {
+            errors.Add("Du måste ange en årgång.");
+        }
+        else if (!int.TryParse(WineYear, out year))
+        {
+            errors.Add("Årgången måste vara ett heltal.");
+        }
+        else if (year < 1800)
+        {
+            errors.Add(
+                "Årgången får inte vara tidigare än 1800.");
+        }
+        else if (year > DateTime.Now.Year)
+        {
+            errors.Add(
+                $"Årgången får inte vara senare än {DateTime.Now.Year}.");
+        }
+
+        // Validate alcohol percentage
+        if (string.IsNullOrWhiteSpace(AlcoholPercentage))
+        {
+            errors.Add("Du måste ange alkoholhalten.");
+        }
+        else
+        {
+            bool validPercentage = decimal.TryParse(
+                AlcoholPercentage,
+                NumberStyles.AllowDecimalPoint,
+                CultureInfo.GetCultureInfo("sv-SE"),
+                out percentage);
+
+            // Also accept a decimal point instead of comma
+            if (!validPercentage)
+            {
+                validPercentage = decimal.TryParse(
+                    AlcoholPercentage,
+                    NumberStyles.AllowDecimalPoint,
+                    CultureInfo.InvariantCulture,
+                    out percentage);
+            }
+
+            if (!validPercentage)
+            {
+                errors.Add(
+                    "Ange alkoholhalten som ett giltigt tal.");
+            }
+            else if (percentage < 8 || percentage > 20)
+            {
+                errors.Add(
+                    "Alkoholhalten måste vara mellan 8 och 20 %.");
+            }
+        }
+
+        // Display all validation errors
+        if (errors.Count > 0)
+        {
+            StatusMessage =
+                "Kontrollera följande uppgifter:\n• " +
+                string.Join("\n• ", errors);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    // Save new wine or update existing wine
     [RelayCommand]
     private async Task SaveWineAsync()
     {
@@ -219,44 +341,16 @@ public partial class WineEditorViewModel(
 
         if (IsEditMode && _editingWine is null)
         {
-            StatusMessage = "Det finns inget vin att uppdatera.";
+            StatusMessage =
+                "Det finns inget vin att uppdatera.";
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(WineName) ||
-            string.IsNullOrWhiteSpace(WineDescription) ||
-            string.IsNullOrWhiteSpace(WineProducer) ||
-            string.IsNullOrWhiteSpace(WineCountry) ||
-            string.IsNullOrWhiteSpace(WineGrape))
+        // Validate all inputs before saving
+        if (!ValidateWineInputs(
+            out int year,
+            out decimal percentage))
         {
-            StatusMessage = "Fyll i alla obligatoriska fält.";
-            return;
-        }
-
-        if (!int.TryParse(WineYear, out int year))
-        {
-            StatusMessage = "Ange en giltig årgång.";
-            return;
-        }
-
-        bool validPercentage = decimal.TryParse(
-            AlcoholPercentage,
-            NumberStyles.AllowDecimalPoint,
-            CultureInfo.GetCultureInfo("sv-SE"),
-            out decimal percentage);
-
-        if (!validPercentage)
-        {
-            validPercentage = decimal.TryParse(
-                AlcoholPercentage,
-                NumberStyles.AllowDecimalPoint,
-                CultureInfo.InvariantCulture,
-                out percentage);
-        }
-
-        if (!validPercentage)
-        {
-            StatusMessage = "Ange en giltig alkoholhalt.";
             return;
         }
 
@@ -264,21 +358,24 @@ public partial class WineEditorViewModel(
         {
             if (IsEditMode)
             {
-                if (SelectedWineType == WineType.Other &&
-                    string.IsNullOrWhiteSpace(CustomWineType))
-                {
-                    throw new ArgumentException(
-                        "Ange en annan vintyp.");
-                }
-
-                // Validate values before updating
+                // Validate domain values before updating
                 WineName validatedName = new(WineName);
+
                 WineDescription validatedDescription =
                     new(WineDescription);
-                WineProducer validatedProducer = new(WineProducer);
-                WineCountry validatedCountry = new(WineCountry);
-                WineGrape validatedGrape = new(WineGrape);
-                WineYear validatedYear = new(year);
+
+                WineProducer validatedProducer =
+                    new(WineProducer);
+
+                WineCountry validatedCountry =
+                    new(WineCountry);
+
+                WineGrape validatedGrape =
+                    new(WineGrape);
+
+                WineYear validatedYear =
+                    new(year);
+
                 WinePercentage validatedPercentage =
                     new(percentage);
 
@@ -323,6 +420,7 @@ public partial class WineEditorViewModel(
             }
             else
             {
+                // Open selected image, if any
                 using FileStream? imageStream =
                     SelectedImagePath is null
                         ? null
@@ -367,10 +465,12 @@ public partial class WineEditorViewModel(
         }
         catch (Exception)
         {
-            StatusMessage = "Det gick inte att spara vinet.";
+            StatusMessage =
+                "Det gick inte att spara vinet.";
         }
     }
 
+    // Clear form fields
     private void ResetForm()
     {
         WineName = string.Empty;
