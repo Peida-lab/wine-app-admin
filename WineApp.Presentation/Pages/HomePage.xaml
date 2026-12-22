@@ -8,7 +8,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
 
-        <StackPanel Margin="30" Spacing="24">
+        <StackPanel Margin="30" Spacing="16">
 
             <!-- Page heading -->
             <StackPanel Spacing="6">
@@ -176,6 +176,7 @@
             <!-- Loading indicator -->
             <ProgressRing
                 IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                 Width="32"
                 Height="32"
                 HorizontalAlignment="Left"/>

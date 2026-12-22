@@ -8,9 +8,23 @@
         x:Name="MainNavigation"
         PaneTitle=""
         PaneDisplayMode="Left"
+        OpenPaneLength="220"
         IsSettingsVisible="False"
         IsBackButtonVisible="Collapsed">
 
+        <!-- Smak logo -->
+        <NavigationView.PaneHeader>
+            <Grid Margin="20,10,20,20">
+                <Image
+                    Source="ms-appx:///Assets/SmakLogoHighRes.png"
+                    Width="130"
+                    Height="55"
+                    Stretch="Uniform"
+                    HorizontalAlignment="Center"/>
+            </Grid>
+        </NavigationView.PaneHeader>
+
+        <!-- Navigation menu -->
         <NavigationView.MenuItems>
 
             <NavigationViewItem
@@ -30,34 +44,9 @@
 
         </NavigationView.MenuItems>
 
-        <Grid>
-
-            <Grid.RowDefinitions>
-                <RowDefinition Height="86"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-            <!-- Smak logo -->
-            <Grid
-                Grid.Row="0"
-                Margin="30,8,30,0">
-
-                <Image
-                    Source="ms-appx:///Assets/SmakLogoHighRes.png"
-                    Width="170"
-                    Height="75"
-                    Stretch="Uniform"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"/>
-
-            </Grid>
-
-            <!-- Application pages -->
-            <Frame
-                x:Name="ContentFrame"
-                Grid.Row="1"/>
-
-        </Grid>
+        <!-- Application pages -->
+        <Frame x:Name="ContentFrame"/>
 
     </NavigationView>
+
 </Window>
