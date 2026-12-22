@@ -8,9 +8,46 @@
         x:Name="MainNavigation"
         PaneTitle=""
         PaneDisplayMode="Left"
-        OpenPaneLength="220"
+        OpenPaneLength="180"
+        IsPaneToggleButtonVisible="False"
+        IsPaneOpen="True"
+        RequestedTheme="Dark"
+        Background="#1E1E1E"
         IsSettingsVisible="False"
         IsBackButtonVisible="Collapsed">
+
+        <!-- Navigation colors -->
+        <NavigationView.Resources>
+
+            <SolidColorBrush
+                x:Key="NavigationViewDefaultPaneBackground"
+                Color="#1E1E1E"/>
+
+            <SolidColorBrush
+                x:Key="NavigationViewExpandedPaneBackground"
+                Color="#1E1E1E"/>
+
+            <SolidColorBrush
+                x:Key="NavigationViewContentBackground"
+                Color="#FFFFFF"/>
+
+            <SolidColorBrush
+                x:Key="NavigationViewItemBackgroundSelected"
+                Color="#403829"/>
+
+            <SolidColorBrush
+                x:Key="NavigationViewItemBackgroundPointerOver"
+                Color="#303030"/>
+
+            <SolidColorBrush
+                x:Key="NavigationViewItemBackgroundSelectedPointerOver"
+                Color="#50452F"/>
+
+            <SolidColorBrush
+                x:Key="NavigationViewSelectionIndicatorForeground"
+                Color="#C2A36B"/>
+
+        </NavigationView.Resources>
 
         <!-- Smak logo -->
         <NavigationView.PaneHeader>
@@ -29,23 +66,50 @@
 
             <NavigationViewItem
                 Content="Översikt"
-                Icon="Home"
-                Tag="Home"/>
+                Foreground="White"
+                Tag="Home">
+
+                <NavigationViewItem.Icon>
+                    <SymbolIcon
+                        Symbol="Home"
+                        Foreground="#C2A36B"/>
+                </NavigationViewItem.Icon>
+
+            </NavigationViewItem>
 
             <NavigationViewItem
                 Content="Viner"
-                Icon="Library"
-                Tag="Wines"/>
+                Foreground="White"
+                Tag="Wines">
+
+                <NavigationViewItem.Icon>
+                    <SymbolIcon
+                        Symbol="Library"
+                        Foreground="#C2A36B"/>
+                </NavigationViewItem.Icon>
+
+            </NavigationViewItem>
 
             <NavigationViewItem
                 Content="Lägg till vin"
-                Icon="Add"
-                Tag="WineEditor"/>
+                Foreground="White"
+                Tag="WineEditor">
+
+                <NavigationViewItem.Icon>
+                    <SymbolIcon
+                        Symbol="Add"
+                        Foreground="#C2A36B"/>
+                </NavigationViewItem.Icon>
+
+            </NavigationViewItem>
 
         </NavigationView.MenuItems>
 
         <!-- Application pages -->
-        <Frame x:Name="ContentFrame"/>
+        <Frame
+            x:Name="ContentFrame"
+            RequestedTheme="Light"
+            Background="White"/>
 
     </NavigationView>
 
