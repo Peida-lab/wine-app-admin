@@ -28,6 +28,16 @@
 
         <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="{StaticResource SmakGoldColor}" />
 
+        <!--  Status message colors  -->
+
+        <SolidColorBrush x:Key="SuccessBackgroundBrush" Color="#EDF5EE" />
+
+        <SolidColorBrush x:Key="SuccessBorderBrush" Color="#BAD5BE" />
+
+        <SolidColorBrush x:Key="ErrorBackgroundBrush" Color="#FFF0EE" />
+
+        <SolidColorBrush x:Key="ErrorBorderBrush" Color="#E8BDB9" />
+
         <!--  Validation messages  -->
 
         <Style x:Key="FieldErrorStyle" TargetType="TextBlock">
@@ -445,7 +455,7 @@
 
                     </Border>
 
-                    <!--  Save  -->
+                    <!--  Save button  -->
 
                     <Button
                         Height="44"
@@ -454,14 +464,81 @@
                         Content="{x:Bind ViewModel.SaveButtonText, Mode=OneWay}"
                         Style="{StaticResource PrimaryButtonStyle}" />
 
-                    <!--  Status message  -->
+                    <!--  Success message  -->
 
-                    <TextBlock
-                        FontSize="13"
-                        Foreground="{StaticResource BodyTextBrush}"
-                        LineHeight="22"
-                        Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                        TextWrapping="Wrap" />
+                    <Border
+                        Padding="14"
+                        Background="{StaticResource SuccessBackgroundBrush}"
+                        BorderBrush="{StaticResource SuccessBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Visibility="{x:Bind ViewModel.SuccessMessage, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}">
+
+                        <Grid ColumnSpacing="10">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <FontIcon
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                FontSize="18"
+                                Foreground="{StaticResource SuccessBrush}"
+                                Glyph="&#xE73E;" />
+
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                AutomationProperties.LiveSetting="Polite"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource SuccessBrush}"
+                                Text="{x:Bind ViewModel.SuccessMessage, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+
+                        </Grid>
+
+                    </Border>
+
+                    <!--  Error message  -->
+
+                    <Border
+                        Padding="14"
+                        Background="{StaticResource ErrorBackgroundBrush}"
+                        BorderBrush="{StaticResource ErrorBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}">
+
+                        <Grid ColumnSpacing="10">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <FontIcon
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                FontSize="18"
+                                Foreground="{StaticResource ErrorBrush}"
+                                Glyph="&#xE783;" />
+
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                AutomationProperties.LiveSetting="Assertive"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource ErrorBrush}"
+                                Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+
+                        </Grid>
+
+                    </Border>
 
                 </StackPanel>
 
@@ -478,11 +555,9 @@
                             </VisualState.StateTriggers>
 
                             <VisualState.Setters>
-
                                 <Setter Target="SidePanel.Width" Value="260" />
                                 <Setter Target="SidePanel.(Grid.Row)" Value="0" />
                                 <Setter Target="SidePanel.(Grid.Column)" Value="1" />
-
                             </VisualState.Setters>
 
                         </VisualState>
@@ -494,12 +569,10 @@
                             </VisualState.StateTriggers>
 
                             <VisualState.Setters>
-
                                 <Setter Target="FormPanel.(Grid.ColumnSpan)" Value="2" />
                                 <Setter Target="SidePanel.(Grid.Row)" Value="1" />
                                 <Setter Target="SidePanel.(Grid.Column)" Value="0" />
                                 <Setter Target="SidePanel.(Grid.ColumnSpan)" Value="2" />
-
                             </VisualState.Setters>
 
                         </VisualState>

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using WineApp.Application.Wines;
 using WineApp.Domain.Wines.Enums;
@@ -20,6 +21,7 @@ public partial class WineEditorViewModel(
 
     private Wine? _editingWine;
     private bool _validationEnabled;
+    private CancellationTokenSource? _statusCancellation;
 
     // Wine information
 
@@ -86,10 +88,15 @@ public partial class WineEditorViewModel(
     [ObservableProperty]
     public partial string? AlcoholPercentageError { get; set; }
 
-    // Editor state
+    // Status messages
 
     [ObservableProperty]
-    public partial string StatusMessage { get; set; } = string.Empty;
+    public partial string SuccessMessage { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ErrorMessage { get; set; } = string.Empty;
+
+    // Editor state
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PageTitle))]
@@ -134,6 +141,52 @@ public partial class WineEditorViewModel(
     public IReadOnlyList<WineType> WineTypes { get; } =
         Enum.GetValues<WineType>();
 
+    // Status message handling
+
+    private void ClearStatusMessages()
+    {
+        _statusCancellation?.Cancel();
+        _statusCancellation?.Dispose();
+        _statusCancellation = null;
+
+        SuccessMessage = string.Empty;
+        ErrorMessage = string.Empty;
+    }
+
+    private void ShowSuccessMessage(string message)
+    {
+        ClearStatusMessages();
+
+        SuccessMessage = message;
+
+        _statusCancellation = new CancellationTokenSource();
+
+        _ = HideSuccessMessageAsync(_statusCancellation.Token);
+    }
+
+    public void ShowErrorMessage(string message)
+    {
+        ClearStatusMessages();
+
+        ErrorMessage = message;
+    }
+
+    private async Task HideSuccessMessageAsync(
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(3000, cancellationToken);
+
+            cancellationToken.ThrowIfCancellationRequested();
+
+            SuccessMessage = string.Empty;
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer message replaced the previous one.
+        }
+    }
 
     // Live validation
 
@@ -355,11 +408,13 @@ public partial class WineEditorViewModel(
         AlcoholPercentageError = null;
     }
 
-    // Selected image
+    // Select image
 
     public void SetSelectedImage(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+
+        ClearStatusMessages();
 
         SelectedImagePath = filePath;
         SelectedImageName = Path.GetFileName(filePath);
@@ -374,8 +429,7 @@ public partial class WineEditorViewModel(
         IsEditMode = wineId.HasValue;
 
         ResetForm();
-
-        StatusMessage = string.Empty;
+        ClearStatusMessages();
 
         if (!wineId.HasValue)
             return;
@@ -387,7 +441,7 @@ public partial class WineEditorViewModel(
 
             if (wine is null)
             {
-                StatusMessage = "Vinet kunde inte hittas.";
+                ShowErrorMessage("Vinet kunde inte hittas.");
                 return;
             }
 
@@ -421,7 +475,7 @@ public partial class WineEditorViewModel(
         }
         catch (Exception)
         {
-            StatusMessage = "Det gick inte att hämta vinet.";
+            ShowErrorMessage("Det gick inte att hämta vinet.");
         }
     }
 
@@ -429,11 +483,16 @@ public partial class WineEditorViewModel(
 
     public async Task RemoveWineImageAsync()
     {
-        if (!CanRemoveSavedImage || _editingWine is null)
+        if (!CanRemoveSavedImage ||
+            _editingWine is null ||
+            SaveWineCommand.IsRunning)
+        {
             return;
+        }
 
         IsRemovingImage = true;
-        StatusMessage = string.Empty;
+
+        ClearStatusMessages();
 
         try
         {
@@ -446,12 +505,12 @@ public partial class WineEditorViewModel(
             SelectedImagePath = null;
             SelectedImageName = "Ingen bild vald";
 
-            StatusMessage =
-                "Bilden har tagits bort. Övriga ändringar är inte sparade.";
+            ShowSuccessMessage(
+                "Bilden har tagits bort. Övriga ändringar är inte sparade.");
         }
         catch (Exception)
         {
-            StatusMessage = "Det gick inte att ta bort bilden.";
+            ShowErrorMessage("Det gick inte att ta bort bilden.");
         }
         finally
         {
@@ -467,11 +526,11 @@ public partial class WineEditorViewModel(
         if (IsRemovingImage)
             return;
 
-        StatusMessage = string.Empty;
+        ClearStatusMessages();
 
         if (IsEditMode && _editingWine is null)
         {
-            StatusMessage = "Det finns inget vin att uppdatera.";
+            ShowErrorMessage("Det finns inget vin att uppdatera.");
             return;
         }
 
@@ -538,7 +597,7 @@ public partial class WineEditorViewModel(
 
                 ClearValidationErrors();
 
-                StatusMessage = "Ändringarna har sparats!";
+                ShowSuccessMessage("Ändringarna har sparats!");
             }
             else
             {
@@ -562,28 +621,27 @@ public partial class WineEditorViewModel(
 
                 ResetForm();
 
-                StatusMessage = "Vinet har sparats!";
+                ShowSuccessMessage("Vinet har sparats!");
             }
         }
         catch (InvalidDataException)
         {
-            StatusMessage =
-                "Bilden måste vara en giltig JPG- eller PNG-fil och högst 10 MB.";
+            ShowErrorMessage(
+                "Bilden måste vara en giltig JPG- eller PNG-fil och högst 10 MB.");
         }
         catch (ArgumentException)
         {
-            StatusMessage =
-                "Kontrollera vinets uppgifter och bildformat.";
+            ShowErrorMessage(
+                "Kontrollera vinets uppgifter och bildformat.");
         }
         catch (IOException)
         {
-            StatusMessage =
-                "Det gick inte att läsa eller spara bildfilen.";
+            ShowErrorMessage(
+                "Det gick inte att läsa eller spara bildfilen.");
         }
         catch (Exception)
         {
-            StatusMessage =
-                "Det gick inte att spara vinet.";
+            ShowErrorMessage("Det gick inte att spara vinet.");
         }
     }
 

@@ -1,4 +1,3 @@
-
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.Storage.Pickers;
@@ -35,13 +34,15 @@ public sealed partial class WineEditorPage : Page
     }
 
     // Select a new image
+
     private async void ChooseImage_Click(
         object sender,
         RoutedEventArgs e)
     {
         try
         {
-            var picker = new FileOpenPicker(_mainWindow.AppWindow.Id)
+            var picker = new FileOpenPicker(
+                _mainWindow.AppWindow.Id)
             {
                 FileTypeFilter =
                 {
@@ -60,12 +61,13 @@ public sealed partial class WineEditorPage : Page
         }
         catch (Exception)
         {
-            ViewModel.StatusMessage =
-                "Det gick inte att välja bilden.";
+            ViewModel.ShowErrorMessage(
+                "Det gick inte att välja bilden.");
         }
     }
 
     // Confirm before removing a saved image
+
     private async void RemoveImage_Click(
         object sender,
         RoutedEventArgs e)
@@ -75,14 +77,19 @@ public sealed partial class WineEditorPage : Page
 
         ContentDialog dialog = new()
         {
-            XamlRoot = this.XamlRoot,
+            XamlRoot = XamlRoot,
+
             Title = "Ta bort bild?",
+
             Content =
                 "Är du säker på att du vill ta bort bilden från vinet? " +
                 "Bilden tas bort direkt och åtgärden kan inte ångras. " +
                 "En eventuell nyvald bild rensas också.",
+
             PrimaryButtonText = "Ta bort bild",
+
             CloseButtonText = "Avbryt",
+
             DefaultButton = ContentDialogButton.Close
         };
 
