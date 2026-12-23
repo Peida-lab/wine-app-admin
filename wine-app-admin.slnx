@@ -4,6 +4,7 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="WineApp.Api/WineApp.Api.csproj" Id="94b58d1b-931d-4369-951c-87a87c6bb3b4" />
   <Project Path="WineApp.Application/WineApp.Application.csproj" />
   <Project Path="WineApp.Domain/WineApp.Domain.csproj" />
   <Project Path="WineApp.Infrastructure/WineApp.Infrastructure.csproj" />

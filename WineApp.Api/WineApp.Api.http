@@ -1,0 +1,6 @@
+@WineApp.Api_HostAddress = http://localhost:5078
+
+GET {{WineApp.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
