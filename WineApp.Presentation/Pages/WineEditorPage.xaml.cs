@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.Storage.Pickers;
 using System;
+using WineApp.Presentation.Controls;
 using WineApp.Presentation.ViewModels;
 
 namespace WineApp.Presentation.Pages;
@@ -66,7 +67,7 @@ public sealed partial class WineEditorPage : Page
         }
     }
 
-    // Confirm before removing a saved image
+    // Confirm image removal
 
     private async void RemoveImage_Click(
         object sender,
@@ -75,29 +76,17 @@ public sealed partial class WineEditorPage : Page
         if (!ViewModel.CanRemoveSavedImage)
             return;
 
-        ContentDialog dialog = new()
-        {
-            XamlRoot = XamlRoot,
+        bool confirmed = await ConfirmationDialog.ShowDeleteAsync(
+            XamlRoot,
+            "Ta bort bild?",
+            "Är du säker på att du vill ta bort bilden från vinet?\n\n" +
+            "Bilden tas bort direkt och åtgärden kan inte ångras. " +
+            "En eventuell nyvald bild rensas också.",
+            "Ta bort bild");
 
-            Title = "Ta bort bild?",
+        if (!confirmed)
+            return;
 
-            Content =
-                "Är du säker på att du vill ta bort bilden från vinet? " +
-                "Bilden tas bort direkt och åtgärden kan inte ångras. " +
-                "En eventuell nyvald bild rensas också.",
-
-            PrimaryButtonText = "Ta bort bild",
-
-            CloseButtonText = "Avbryt",
-
-            DefaultButton = ContentDialogButton.Close
-        };
-
-        ContentDialogResult result = await dialog.ShowAsync();
-
-        if (result == ContentDialogResult.Primary)
-        {
-            await ViewModel.RemoveWineImageAsync();
-        }
+        await ViewModel.RemoveWineImageAsync();
     }
 }

@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using System;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
+using WineApp.Presentation.Controls;
 using WineApp.Presentation.Navigation;
 using WineApp.Presentation.ViewModels;
 
@@ -63,8 +64,8 @@ public sealed partial class WinesPage : Page
 
     // Confirm deletion
     private async void DeleteWine_Click(
-        object sender,
-        RoutedEventArgs e)
+    object sender,
+    RoutedEventArgs e)
     {
         if (sender is not Button button ||
             button.CommandParameter is not Guid wineId)
@@ -72,24 +73,21 @@ public sealed partial class WinesPage : Page
             return;
         }
 
-        ContentDialog dialog = new()
-        {
-            XamlRoot = this.XamlRoot,
-            Title = "Ta bort vin?",
-            Content =
-                "Är du säker på att du vill ta bort det här vinet? " +
-                "Åtgärden kan inte ångras.",
-            PrimaryButtonText = "Ta bort",
-            CloseButtonText = "Avbryt",
-            DefaultButton = ContentDialogButton.Close
-        };
+        string wineName = button.DataContext is Wine wine
+            ? wine.WineName.Value
+            : "det här vinet";
 
-        ContentDialogResult result = await dialog.ShowAsync();
+        bool confirmed = await ConfirmationDialog.ShowDeleteAsync(
+            XamlRoot,
+            "Ta bort vin?",
+            $"Är du säker på att du vill ta bort {wineName}?\n\n" +
+            "Åtgärden kan inte ångras.",
+            "Ta bort vin");
 
-        if (result == ContentDialogResult.Primary)
-        {
-            await ViewModel.DeleteWineAsync(wineId);
-        }
+        if (!confirmed)
+            return;
+
+        await ViewModel.DeleteWineAsync(wineId);
     }
 
     // Swedish display names
