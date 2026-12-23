@@ -15,17 +15,15 @@
 
                 <TextBlock
                     Text="Översikt"
-                    FontSize="30"
-                    FontWeight="SemiBold"/>
+                    Style="{StaticResource PageTitleStyle}"/>
 
                 <TextBlock
                     Text="Välkommen till Smak Wines"
-                    FontSize="16"
-                    Opacity="0.7"/>
+                    Style="{StaticResource PageSubtitleStyle}"/>
 
             </StackPanel>
 
-            <!-- Compact dashboard statistics -->
+            <!-- Dashboard statistics -->
             <Grid ColumnSpacing="12">
 
                 <Grid.ColumnDefinitions>
@@ -52,18 +50,15 @@
 
                         <TextBlock
                             Text="Totalt antal viner"
-                            FontSize="13"
-                            Opacity="0.7"/>
+                            Style="{StaticResource SecondaryTextStyle}"/>
 
                         <TextBlock
                             Text="{x:Bind ViewModel.TotalWines, Mode=OneWay}"
-                            FontSize="30"
-                            FontWeight="SemiBold"/>
+                            Style="{StaticResource StatisticValueStyle}"/>
 
                         <TextBlock
                             Text="Visa alla →"
-                            FontSize="12"
-                            Opacity="0.7"/>
+                            Style="{StaticResource SecondaryTextStyle}"/>
 
                     </StackPanel>
 
@@ -86,18 +81,15 @@
 
                         <TextBlock
                             Text="Röda viner"
-                            FontSize="13"
-                            Opacity="0.7"/>
+                            Style="{StaticResource SecondaryTextStyle}"/>
 
                         <TextBlock
                             Text="{x:Bind ViewModel.RedWines, Mode=OneWay}"
-                            FontSize="30"
-                            FontWeight="SemiBold"/>
+                            Style="{StaticResource StatisticValueStyle}"/>
 
                         <TextBlock
                             Text="Visa röda viner →"
-                            FontSize="12"
-                            Opacity="0.7"/>
+                            Style="{StaticResource SecondaryTextStyle}"/>
 
                     </StackPanel>
 
@@ -120,18 +112,15 @@
 
                         <TextBlock
                             Text="Vita viner"
-                            FontSize="13"
-                            Opacity="0.7"/>
+                            Style="{StaticResource SecondaryTextStyle}"/>
 
                         <TextBlock
                             Text="{x:Bind ViewModel.WhiteWines, Mode=OneWay}"
-                            FontSize="30"
-                            FontWeight="SemiBold"/>
+                            Style="{StaticResource StatisticValueStyle}"/>
 
                         <TextBlock
                             Text="Visa vita viner →"
-                            FontSize="12"
-                            Opacity="0.7"/>
+                            Style="{StaticResource SecondaryTextStyle}"/>
 
                     </StackPanel>
 
@@ -154,18 +143,15 @@
 
                         <TextBlock
                             Text="Fine Wines"
-                            FontSize="13"
-                            Opacity="0.7"/>
+                            Style="{StaticResource SecondaryTextStyle}"/>
 
                         <TextBlock
                             Text="{x:Bind ViewModel.FineWines, Mode=OneWay}"
-                            FontSize="30"
-                            FontWeight="SemiBold"/>
+                            Style="{StaticResource StatisticValueStyle}"/>
 
                         <TextBlock
                             Text="Visa Fine Wines →"
-                            FontSize="12"
-                            Opacity="0.7"/>
+                            Style="{StaticResource SecondaryTextStyle}"/>
 
                     </StackPanel>
 
@@ -192,13 +178,11 @@
 
                 <TextBlock
                     Text="Senast registrerade viner"
-                    FontSize="22"
-                    FontWeight="SemiBold"/>
+                    Style="{StaticResource SectionTitleStyle}"/>
 
                 <TextBlock
                     Text="De fem senast registrerade vinerna. Klicka på ett vin för att visa all information."
-                    Opacity="0.7"
-                    TextWrapping="Wrap"/>
+                    Style="{StaticResource BodyTextStyle}"/>
 
                 <ListView
                     ItemsSource="{x:Bind ViewModel.RecentWines, Mode=OneWay}"
@@ -218,7 +202,7 @@
                                 Padding="14"
                                 Margin="0,4">
 
-                                <!-- Image, flexible info, fixed actions -->
+                                <!-- Wine card layout -->
                                 <Grid ColumnSpacing="14">
 
                                     <Grid.ColumnDefinitions>
@@ -243,7 +227,7 @@
 
                                     </Border>
 
-                                    <!-- Flexible wine information -->
+                                    <!-- Wine information -->
                                     <Grid
                                         Grid.Column="1"
                                         ColumnSpacing="14"
@@ -264,15 +248,11 @@
 
                                             <TextBlock
                                                 Text="{x:Bind WineName.Value}"
-                                                FontSize="17"
-                                                FontWeight="SemiBold"
-                                                TextWrapping="Wrap"/>
+                                                Style="{StaticResource CardTitleStyle}"/>
 
                                             <TextBlock
                                                 Text="{x:Bind WineGrape.Value}"
-                                                FontSize="13"
-                                                Opacity="0.7"
-                                                TextWrapping="Wrap"/>
+                                                Style="{StaticResource SecondaryTextStyle}"/>
 
                                             <!-- Fine Wine label -->
                                             <Border
@@ -303,14 +283,11 @@
 
                                             <TextBlock
                                                 Text="Producent"
-                                                FontSize="12"
-                                                Opacity="0.6"
-                                                TextWrapping="Wrap"/>
+                                                Style="{StaticResource SecondaryTextStyle}"/>
 
                                             <TextBlock
                                                 Text="{x:Bind WineProducer.Value}"
-                                                FontSize="14"
-                                                TextWrapping="Wrap"/>
+                                                Style="{StaticResource BodyTextStyle}"/>
 
                                         </StackPanel>
 
@@ -322,13 +299,11 @@
 
                                             <TextBlock
                                                 Text="Land"
-                                                FontSize="12"
-                                                Opacity="0.6"/>
+                                                Style="{StaticResource SecondaryTextStyle}"/>
 
                                             <TextBlock
                                                 Text="{x:Bind WineCountry.Value}"
-                                                FontSize="14"
-                                                TextWrapping="Wrap"/>
+                                                Style="{StaticResource BodyTextStyle}"/>
 
                                         </StackPanel>
 
@@ -340,19 +315,17 @@
 
                                             <TextBlock
                                                 Text="Vintyp"
-                                                FontSize="12"
-                                                Opacity="0.6"/>
+                                                Style="{StaticResource SecondaryTextStyle}"/>
 
                                             <TextBlock
                                                 Text="{x:Bind pages:WinesPage.GetWineTypeDisplay(WineType, CustomWineType), Mode=OneWay}"
-                                                FontSize="14"
-                                                TextWrapping="Wrap"/>
+                                                Style="{StaticResource BodyTextStyle}"/>
 
                                         </StackPanel>
 
                                     </Grid>
 
-                                    <!-- Fixed right action column -->
+                                    <!-- Action buttons -->
                                     <StackPanel
                                         Grid.Column="2"
                                         Spacing="8"
@@ -397,4 +370,5 @@
         </StackPanel>
 
     </ScrollViewer>
+
 </Page>
