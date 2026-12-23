@@ -229,59 +229,17 @@
                                         VerticalAlignment="Center"
                                         Spacing="8">
 
-                                        <!--  Edit button  -->
                                         <Button
                                             Click="EditWine_Click"
                                             CommandParameter="{x:Bind WineId}"
                                             Content="Redigera"
-                                            Style="{StaticResource EditButtonStyle}">
+                                            Style="{StaticResource EditButtonStyle}" />
 
-                                            <Button.Resources>
-
-                                                <!--  Hover  -->
-                                                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource SmakGoldColor}" />
-
-                                                <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="{StaticResource SmakGoldColor}" />
-
-                                                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{StaticResource SmakCharcoalColor}" />
-
-                                                <!--  Pressed  -->
-                                                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#AD8D51" />
-
-                                                <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#AD8D51" />
-
-                                                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{StaticResource SmakCharcoalColor}" />
-
-                                            </Button.Resources>
-
-                                        </Button>
-
-                                        <!--  Delete button  -->
                                         <Button
                                             Click="DeleteWine_Click"
                                             CommandParameter="{x:Bind WineId}"
                                             Content="Ta bort"
-                                            Style="{StaticResource DeleteButtonStyle}">
-
-                                            <Button.Resources>
-
-                                                <!--  Hover  -->
-                                                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{StaticResource ErrorColor}" />
-
-                                                <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="{StaticResource ErrorColor}" />
-
-                                                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{StaticResource WhiteTextColor}" />
-
-                                                <!--  Pressed  -->
-                                                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#922F2F" />
-
-                                                <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#922F2F" />
-
-                                                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{StaticResource WhiteTextColor}" />
-
-                                            </Button.Resources>
-
-                                        </Button>
+                                            Style="{StaticResource DeleteButtonStyle}" />
 
                                     </StackPanel>
 
