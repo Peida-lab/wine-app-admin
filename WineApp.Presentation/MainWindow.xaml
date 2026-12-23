@@ -8,121 +8,110 @@
 
         <NavigationView
             x:Name="MainNavigation"
-            PaneTitle=""
-            PaneDisplayMode="Left"
-            OpenPaneLength="180"
-            IsPaneToggleButtonVisible="False"
-            IsPaneOpen="True"
-            RequestedTheme="Dark"
             Background="{StaticResource SmakCharcoalBrush}"
+            IsBackButtonVisible="Collapsed"
+            IsPaneOpen="True"
+            IsPaneToggleButtonVisible="False"
             IsSettingsVisible="False"
-            IsBackButtonVisible="Collapsed">
+            OpenPaneLength="180"
+            PaneDisplayMode="Left"
+            PaneTitle=""
+            RequestedTheme="Dark">
 
-            <!-- Navigation resources -->
+            <!--  Navigation resources  -->
             <NavigationView.Resources>
 
-                <SolidColorBrush
-                    x:Key="NavigationViewDefaultPaneBackground"
-                    Color="{StaticResource SmakCharcoalColor}"/>
+                <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="{StaticResource SmakCharcoalColor}" />
 
-                <SolidColorBrush
-                    x:Key="NavigationViewExpandedPaneBackground"
-                    Color="{StaticResource SmakCharcoalColor}"/>
+                <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="{StaticResource SmakCharcoalColor}" />
 
-                <SolidColorBrush
-                    x:Key="NavigationViewContentBackground"
-                    Color="{StaticResource PageBackgroundColor}"/>
+                <SolidColorBrush x:Key="NavigationViewContentBackground" Color="{StaticResource PageBackgroundColor}" />
 
-                <SolidColorBrush
-                    x:Key="NavigationViewItemBackgroundSelected"
-                    Color="{StaticResource SidebarSelectedColor}"/>
+                <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="{StaticResource SidebarSelectedColor}" />
 
-                <SolidColorBrush
-                    x:Key="NavigationViewItemBackgroundPointerOver"
-                    Color="{StaticResource SidebarHoverColor}"/>
+                <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="{StaticResource SidebarHoverColor}" />
 
-                <SolidColorBrush
-                    x:Key="NavigationViewItemBackgroundSelectedPointerOver"
-                    Color="{StaticResource SidebarSelectedHoverColor}"/>
+                <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="{StaticResource SidebarSelectedHoverColor}" />
 
-                <SolidColorBrush
-                    x:Key="NavigationViewSelectionIndicatorForeground"
-                    Color="{StaticResource SmakGoldColor}"/>
+                <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="{StaticResource SmakGoldColor}" />
 
             </NavigationView.Resources>
 
-            <!-- Smak logo -->
+            <!--  Smak logo  -->
             <NavigationView.PaneHeader>
 
                 <Grid Margin="20,10,20,20">
 
                     <Image
-                        Source="ms-appx:///Assets/SmakLogoHighRes.png"
                         Width="130"
                         Height="55"
-                        Stretch="Uniform"
-                        HorizontalAlignment="Center"/>
+                        HorizontalAlignment="Center"
+                        Source="ms-appx:///Assets/SmakLogoHighRes.png"
+                        Stretch="Uniform" />
 
                 </Grid>
 
             </NavigationView.PaneHeader>
 
-            <!-- Navigation menu -->
+            <!--  Navigation menu  -->
             <NavigationView.MenuItems>
 
-                <!-- Overview -->
+                <!--  Overview  -->
                 <NavigationViewItem
                     Content="Översikt"
                     Foreground="{StaticResource WhiteTextBrush}"
                     Tag="Home">
 
                     <NavigationViewItem.Icon>
-                        <SymbolIcon
-                            Symbol="Home"
-                            Foreground="{StaticResource SmakGoldBrush}"/>
+                        <SymbolIcon Foreground="{StaticResource SmakGoldBrush}" Symbol="Home" />
                     </NavigationViewItem.Icon>
 
                 </NavigationViewItem>
 
-                <!-- Wines -->
+                <!--  Wines  -->
                 <NavigationViewItem
                     Content="Viner"
                     Foreground="{StaticResource WhiteTextBrush}"
                     Tag="Wines">
 
                     <NavigationViewItem.Icon>
-                        <SymbolIcon
-                            Symbol="Library"
-                            Foreground="{StaticResource SmakGoldBrush}"/>
+                        <SymbolIcon Foreground="{StaticResource SmakGoldBrush}" Symbol="Library" />
                     </NavigationViewItem.Icon>
 
                 </NavigationViewItem>
 
-                <!-- Add wine -->
+                <!--  Add wine  -->
                 <NavigationViewItem
                     Content="Lägg till vin"
                     Foreground="{StaticResource WhiteTextBrush}"
                     Tag="WineEditor">
 
                     <NavigationViewItem.Icon>
-                        <SymbolIcon
-                            Symbol="Add"
-                            Foreground="{StaticResource SmakGoldBrush}"/>
+                        <SymbolIcon Foreground="{StaticResource SmakGoldBrush}" Symbol="Add" />
                     </NavigationViewItem.Icon>
 
                 </NavigationViewItem>
 
             </NavigationView.MenuItems>
 
-            <!-- Application pages -->
-            <Frame
-                x:Name="ContentFrame"
-                RequestedTheme="Light"
-                Background="{StaticResource PageBackgroundBrush}"/>
+            <!--  Application pages  -->
+            <Grid Background="{StaticResource PageBackgroundBrush}" RequestedTheme="Light">
+
+                <!--  Champagne paper texture  -->
+                <Image
+                    IsHitTestVisible="False"
+                    Opacity="0.65"
+                    Source="ms-appx:///Assets/SmakPaperTexture.png"
+                    Stretch="UniformToFill" />
+
+                <!--  Page content  -->
+                <Frame x:Name="ContentFrame" Background="Transparent" />
+
+            </Grid>
 
         </NavigationView>
 
-        <!-- Smak decorative pattern -->
+        <!--  Smak decorative pattern  -->
         <Grid
             Width="180"
             Margin="0,220,0,0"
@@ -131,12 +120,12 @@
             IsHitTestVisible="False">
 
             <Image
-                Source="ms-appx:///Assets/SmakPattern.png"
                 Width="180"
-                VerticalAlignment="Bottom"
                 HorizontalAlignment="Center"
-                Stretch="Uniform"
-                Opacity="1"/>
+                VerticalAlignment="Bottom"
+                Opacity="1"
+                Source="ms-appx:///Assets/SmakPattern.png"
+                Stretch="Uniform" />
 
         </Grid>
 
