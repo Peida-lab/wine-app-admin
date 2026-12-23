@@ -23,6 +23,10 @@
 		<None Remove="Pages\WineDetailsPage.xaml" />
 		<None Remove="Pages\WineEditorPage.xaml" />
 		<None Remove="Pages\WinesPage.xaml" />
+		<None Remove="Styles\Buttons.xaml" />
+		<None Remove="Styles\Cards.xaml" />
+		<None Remove="Styles\Colors.xaml" />
+		<None Remove="Styles\Typography.xaml" />
 	</ItemGroup>
 
 	<!-- Application images and assets -->
@@ -70,6 +74,21 @@
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </Content>
 	</ItemGroup>
+	<ItemGroup>
+	  <Page Update="Styles\Typography.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
+	<ItemGroup>
+	  <Page Update="Styles\Cards.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
+	<ItemGroup>
+	  <Page Update="Styles\Buttons.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
 
 	<!-- Compile XAML pages -->
 	<ItemGroup>
@@ -85,6 +104,11 @@
 		<Page Update="Pages\WineEditorPage.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</Page>
+	</ItemGroup>
+	<ItemGroup>
+	  <Page Update="Styles\Colors.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
 	</ItemGroup>
 
 	<!-- Package and publish -->
