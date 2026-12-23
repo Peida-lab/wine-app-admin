@@ -177,6 +177,33 @@ public class WinesController(IWineService wineService) : ControllerBase
         }
     }
 
+    // DELETE: api/wines/{id}
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteWine(Guid id)
+    {
+        if (id == Guid.Empty)
+        {
+            return BadRequest(new
+            {
+                message = "Ogiltigt vin-ID."
+            });
+        }
+
+        var wine = await wineService.GetWineByIdAsync(id);
+
+        if (wine is null)
+        {
+            return NotFound(new
+            {
+                message = "Vinet hittades inte."
+            });
+        }
+
+        await wineService.DeleteWineAsync(id);
+
+        return NoContent();
+    }
+
     // Map domain model to response DTO
     private static WineResponse MapToResponse(Wine wine)
     {
