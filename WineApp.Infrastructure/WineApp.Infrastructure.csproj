@@ -24,4 +24,8 @@
     <ProjectReference Include="..\WineApp.Domain\WineApp.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Wines\Models\" />
+  </ItemGroup>
+
 </Project>
