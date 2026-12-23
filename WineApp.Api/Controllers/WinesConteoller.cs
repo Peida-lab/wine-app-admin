@@ -100,6 +100,83 @@ public class WinesController(IWineService wineService) : ControllerBase
         }
     }
 
+    // PUT: api/wines/{id}
+    [HttpPut("{id:guid}")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(12 * 1024 * 1024)]
+    public async Task<IActionResult> UpdateWine(
+        Guid id,
+        [FromForm] CreateWineRequest request)
+    {
+        var wine = await wineService.GetWineByIdAsync(id);
+
+        if (wine is null)
+        {
+            return NotFound(new
+            {
+                message = "Vinet hittades inte."
+            });
+        }
+
+        if (request.Image is { Length: 0 })
+        {
+            return BadRequest(new
+            {
+                message = "Bildfilen är tom."
+            });
+        }
+
+        if (request.Image is { Length: > 10 * 1024 * 1024 })
+        {
+            return BadRequest(new
+            {
+                message = "Bilden får vara högst 10 MB."
+            });
+        }
+
+        try
+        {
+            // Update wine information
+            wine.WineName = new(request.WineName);
+            wine.WineDescription = new(request.WineDescription);
+            wine.WineProducer = new(request.WineProducer);
+            wine.WineCountry = new(request.WineCountry);
+            wine.WineRegion = request.WineRegion;
+            wine.WineType = request.WineType!.Value;
+            wine.CustomWineType = request.CustomWineType;
+            wine.WineGrape = new(request.WineGrape);
+            wine.WineYear = new(request.WineYear!.Value);
+            wine.AlcoholPercentage = new(request.AlcoholPercentage!.Value);
+            wine.RecommendedFood = request.RecommendedFood;
+            wine.IsFineWine = request.IsFineWine;
+
+            // Preserve existing image unless a new one is provided
+            await using var imageStream =
+                request.Image?.OpenReadStream();
+
+            await wineService.UpdateWineAsync(
+                wine,
+                imageStream,
+                request.Image?.FileName);
+
+            return Ok(MapToResponse(wine));
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new
+            {
+                message = exception.Message
+            });
+        }
+        catch (InvalidDataException exception)
+        {
+            return BadRequest(new
+            {
+                message = exception.Message
+            });
+        }
+    }
+
     // Map domain model to response DTO
     private static WineResponse MapToResponse(Wine wine)
     {
