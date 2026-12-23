@@ -1,8 +1,8 @@
-
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.Storage.Pickers;
 using System;
+using WineApp.Presentation.Controls;
 using WineApp.Presentation.ViewModels;
 
 namespace WineApp.Presentation.Pages;
@@ -35,13 +35,15 @@ public sealed partial class WineEditorPage : Page
     }
 
     // Select a new image
+
     private async void ChooseImage_Click(
         object sender,
         RoutedEventArgs e)
     {
         try
         {
-            var picker = new FileOpenPicker(_mainWindow.AppWindow.Id)
+            var picker = new FileOpenPicker(
+                _mainWindow.AppWindow.Id)
             {
                 FileTypeFilter =
                 {
@@ -60,12 +62,13 @@ public sealed partial class WineEditorPage : Page
         }
         catch (Exception)
         {
-            ViewModel.StatusMessage =
-                "Det gick inte att välja bilden.";
+            ViewModel.ShowErrorMessage(
+                "Det gick inte att välja bilden.");
         }
     }
 
-    // Confirm before removing a saved image
+    // Confirm image removal
+
     private async void RemoveImage_Click(
         object sender,
         RoutedEventArgs e)
@@ -73,24 +76,17 @@ public sealed partial class WineEditorPage : Page
         if (!ViewModel.CanRemoveSavedImage)
             return;
 
-        ContentDialog dialog = new()
-        {
-            XamlRoot = this.XamlRoot,
-            Title = "Ta bort bild?",
-            Content =
-                "Är du säker på att du vill ta bort bilden från vinet? " +
-                "Bilden tas bort direkt och åtgärden kan inte ångras. " +
-                "En eventuell nyvald bild rensas också.",
-            PrimaryButtonText = "Ta bort bild",
-            CloseButtonText = "Avbryt",
-            DefaultButton = ContentDialogButton.Close
-        };
+        bool confirmed = await ConfirmationDialog.ShowDeleteAsync(
+            XamlRoot,
+            "Ta bort bild?",
+            "Är du säker på att du vill ta bort bilden från vinet?\n\n" +
+            "Bilden tas bort direkt och åtgärden kan inte ångras. " +
+            "En eventuell nyvald bild rensas också.",
+            "Ta bort bild");
 
-        ContentDialogResult result = await dialog.ShowAsync();
+        if (!confirmed)
+            return;
 
-        if (result == ContentDialogResult.Primary)
-        {
-            await ViewModel.RemoveWineImageAsync();
-        }
+        await ViewModel.RemoveWineImageAsync();
     }
 }

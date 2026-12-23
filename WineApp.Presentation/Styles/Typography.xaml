@@ -1,63 +1,54 @@
-<ResourceDictionary
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Page title -->
+    <!--  Page title  -->
     <Style x:Key="PageTitleStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="30"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground"
-                Value="{StaticResource HeadingBrush}"/>
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource HeadingBrush}" />
     </Style>
 
-    <!-- Page subtitle -->
+    <!--  Page subtitle  -->
     <Style x:Key="PageSubtitleStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="16"/>
-        <Setter Property="Foreground"
-                Value="{StaticResource BodyTextBrush}"/>
-        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <!-- Section title -->
+    <!--  Section title  -->
     <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="22"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground"
-                Value="{StaticResource HeadingBrush}"/>
-        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource HeadingBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <!-- Card title -->
+    <!--  Card title  -->
     <Style x:Key="CardTitleStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="18"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground"
-                Value="{StaticResource HeadingBrush}"/>
-        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource HeadingBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <!-- Body text -->
+    <!--  Body text  -->
     <Style x:Key="BodyTextStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="14"/>
-        <Setter Property="Foreground"
-                Value="{StaticResource BodyTextBrush}"/>
-        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{StaticResource BodyTextBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <!-- Secondary text -->
+    <!--  Secondary text  -->
     <Style x:Key="SecondaryTextStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Foreground"
-                Value="{StaticResource SecondaryTextBrush}"/>
-        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <!-- Dashboard statistics -->
+    <!--  Dashboard statistics  -->
     <Style x:Key="StatisticValueStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="30"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground"
-                Value="{StaticResource HeadingBrush}"/>
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource HeadingBrush}" />
     </Style>
 
 </ResourceDictionary>

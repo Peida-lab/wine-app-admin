@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 
 <Application
     x:Class="WineApp.Presentation.App"
@@ -12,15 +12,14 @@
 
             <ResourceDictionary.MergedDictionaries>
 
-                <!-- WinUI default resources -->
-                <XamlControlsResources
-                    xmlns="using:Microsoft.UI.Xaml.Controls"/>
+                <!--  WinUI default resources  -->
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
 
-                <!-- Smak Wines design system -->
-                <ResourceDictionary Source="Styles/Colors.xaml"/>
-                <ResourceDictionary Source="Styles/Typography.xaml"/>
-                <ResourceDictionary Source="Styles/Buttons.xaml"/>
-                <ResourceDictionary Source="Styles/Cards.xaml"/>
+                <!--  Smak Wines design system  -->
+                <ResourceDictionary Source="Styles/Colors.xaml" />
+                <ResourceDictionary Source="Styles/Typography.xaml" />
+                <ResourceDictionary Source="Styles/Buttons.xaml" />
+                <ResourceDictionary Source="Styles/Cards.xaml" />
 
             </ResourceDictionary.MergedDictionaries>
 

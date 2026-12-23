@@ -1,10 +1,10 @@
-﻿
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using WineApp.Application.Wines;
 using WineApp.Domain.Wines.Enums;
@@ -20,6 +20,10 @@ public partial class WineEditorViewModel(
     private readonly IWineService _wineService = wineService;
 
     private Wine? _editingWine;
+    private bool _validationEnabled;
+    private CancellationTokenSource? _statusCancellation;
+
+    // Wine information
 
     [ObservableProperty]
     public partial string WineName { get; set; } = string.Empty;
@@ -37,6 +41,7 @@ public partial class WineEditorViewModel(
     public partial string WineRegion { get; set; } = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCustomWineTypeVisible))]
     public partial WineType SelectedWineType { get; set; } = WineType.Red;
 
     [ObservableProperty]
@@ -57,20 +62,58 @@ public partial class WineEditorViewModel(
     [ObservableProperty]
     public partial bool IsFineWine { get; set; }
 
-    [ObservableProperty]
-    public partial string StatusMessage { get; set; } = string.Empty;
+    // Validation errors
 
     [ObservableProperty]
+    public partial string? WineNameError { get; set; }
+
+    [ObservableProperty]
+    public partial string? WineDescriptionError { get; set; }
+
+    [ObservableProperty]
+    public partial string? WineProducerError { get; set; }
+
+    [ObservableProperty]
+    public partial string? WineCountryError { get; set; }
+
+    [ObservableProperty]
+    public partial string? CustomWineTypeError { get; set; }
+
+    [ObservableProperty]
+    public partial string? WineGrapeError { get; set; }
+
+    [ObservableProperty]
+    public partial string? WineYearError { get; set; }
+
+    [ObservableProperty]
+    public partial string? AlcoholPercentageError { get; set; }
+
+    // Status messages
+
+    [ObservableProperty]
+    public partial string SuccessMessage { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ErrorMessage { get; set; } = string.Empty;
+
+    // Editor state
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PageTitle))]
+    [NotifyPropertyChangedFor(nameof(SaveButtonText))]
+    [NotifyPropertyChangedFor(nameof(CanRemoveSavedImage))]
     public partial bool IsEditMode { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanRemoveSavedImage))]
     public partial bool IsRemovingImage { get; set; }
 
-    // Original image stored in the application
+    // Image information
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanRemoveSavedImage))]
     public partial string? CurrentImageReference { get; set; }
 
-    // Newly selected image, before saving
     [ObservableProperty]
     public partial string? SelectedImagePath { get; set; }
 
@@ -78,13 +121,17 @@ public partial class WineEditorViewModel(
     public partial string SelectedImageName { get; set; } =
         "Ingen bild vald";
 
+    // Computed properties
+
     public string PageTitle =>
         IsEditMode ? "Redigera vin" : "Lägg till vin";
 
     public string SaveButtonText =>
         IsEditMode ? "Spara ändringar" : "Spara vin";
 
-    // Enable removal only when a saved image exists
+    public bool IsCustomWineTypeVisible =>
+        SelectedWineType == WineType.Other;
+
     public bool CanRemoveSavedImage =>
         IsEditMode &&
         _editingWine is not null &&
@@ -94,39 +141,295 @@ public partial class WineEditorViewModel(
     public IReadOnlyList<WineType> WineTypes { get; } =
         Enum.GetValues<WineType>();
 
-    partial void OnIsEditModeChanged(bool value)
+    // Status message handling
+
+    private void ClearStatusMessages()
     {
-        OnPropertyChanged(nameof(PageTitle));
-        OnPropertyChanged(nameof(SaveButtonText));
-        OnPropertyChanged(nameof(CanRemoveSavedImage));
+        _statusCancellation?.Cancel();
+        _statusCancellation?.Dispose();
+        _statusCancellation = null;
+
+        SuccessMessage = string.Empty;
+        ErrorMessage = string.Empty;
     }
 
-    partial void OnCurrentImageReferenceChanged(string? value)
+    private void ShowSuccessMessage(string message)
     {
-        OnPropertyChanged(nameof(CanRemoveSavedImage));
+        ClearStatusMessages();
+
+        SuccessMessage = message;
+
+        _statusCancellation = new CancellationTokenSource();
+
+        _ = HideSuccessMessageAsync(_statusCancellation.Token);
     }
 
-    partial void OnIsRemovingImageChanged(bool value)
+    public void ShowErrorMessage(string message)
     {
-        OnPropertyChanged(nameof(CanRemoveSavedImage));
+        ClearStatusMessages();
+
+        ErrorMessage = message;
     }
 
-    // Remember the newly selected image
+    private async Task HideSuccessMessageAsync(
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(3000, cancellationToken);
+
+            cancellationToken.ThrowIfCancellationRequested();
+
+            SuccessMessage = string.Empty;
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer message replaced the previous one.
+        }
+    }
+
+    // Live validation
+
+    partial void OnWineNameChanged(string value)
+    {
+        if (_validationEnabled)
+            ValidateWineName();
+    }
+
+    partial void OnWineDescriptionChanged(string value)
+    {
+        if (_validationEnabled)
+            ValidateWineDescription();
+    }
+
+    partial void OnWineProducerChanged(string value)
+    {
+        if (_validationEnabled)
+            ValidateWineProducer();
+    }
+
+    partial void OnWineCountryChanged(string value)
+    {
+        if (_validationEnabled)
+            ValidateWineCountry();
+    }
+
+    partial void OnWineGrapeChanged(string value)
+    {
+        if (_validationEnabled)
+            ValidateWineGrape();
+    }
+
+    partial void OnWineYearChanged(string value)
+    {
+        if (_validationEnabled)
+            ValidateWineYear(out _);
+    }
+
+    partial void OnAlcoholPercentageChanged(string value)
+    {
+        if (_validationEnabled)
+            ValidateAlcoholPercentage(out _);
+    }
+
+    partial void OnCustomWineTypeChanged(string value)
+    {
+        if (_validationEnabled)
+            ValidateCustomWineType();
+    }
+
+    partial void OnSelectedWineTypeChanged(WineType value)
+    {
+        if (value != WineType.Other)
+        {
+            CustomWineTypeError = null;
+        }
+        else if (_validationEnabled)
+        {
+            ValidateCustomWineType();
+        }
+    }
+
+    // Individual field validation
+
+    private void ValidateWineName()
+    {
+        WineNameError = string.IsNullOrWhiteSpace(WineName)
+            ? "Ange vinets namn."
+            : null;
+    }
+
+    private void ValidateWineDescription()
+    {
+        if (string.IsNullOrWhiteSpace(WineDescription))
+        {
+            WineDescriptionError = "Ange en beskrivning.";
+        }
+        else if (WineDescription.Trim().Length > 1000)
+        {
+            WineDescriptionError =
+                "Beskrivningen får vara högst 1 000 tecken.";
+        }
+        else
+        {
+            WineDescriptionError = null;
+        }
+    }
+
+    private void ValidateWineProducer()
+    {
+        WineProducerError = string.IsNullOrWhiteSpace(WineProducer)
+            ? "Ange en producent."
+            : null;
+    }
+
+    private void ValidateWineCountry()
+    {
+        WineCountryError = string.IsNullOrWhiteSpace(WineCountry)
+            ? "Ange ett land."
+            : null;
+    }
+
+    private void ValidateCustomWineType()
+    {
+        CustomWineTypeError =
+            IsCustomWineTypeVisible &&
+            string.IsNullOrWhiteSpace(CustomWineType)
+                ? "Ange en annan vintyp."
+                : null;
+    }
+
+    private void ValidateWineGrape()
+    {
+        WineGrapeError = string.IsNullOrWhiteSpace(WineGrape)
+            ? "Ange en druva."
+            : null;
+    }
+
+    private void ValidateWineYear(out int year)
+    {
+        year = 0;
+
+        if (string.IsNullOrWhiteSpace(WineYear))
+        {
+            WineYearError = "Ange en årgång.";
+        }
+        else if (!int.TryParse(WineYear, out year))
+        {
+            WineYearError = "Årgången måste vara ett heltal.";
+        }
+        else if (year < 1800)
+        {
+            WineYearError =
+                "Årgången får inte vara tidigare än 1800.";
+        }
+        else if (year > DateTime.Now.Year)
+        {
+            WineYearError =
+                $"Årgången får inte vara senare än {DateTime.Now.Year}.";
+        }
+        else
+        {
+            WineYearError = null;
+        }
+    }
+
+    private void ValidateAlcoholPercentage(out decimal percentage)
+    {
+        percentage = 0;
+
+        if (string.IsNullOrWhiteSpace(AlcoholPercentage))
+        {
+            AlcoholPercentageError = "Ange alkoholhalten.";
+            return;
+        }
+
+        string input = AlcoholPercentage.Trim().Replace(',', '.');
+
+        bool isValid = decimal.TryParse(
+            input,
+            NumberStyles.AllowDecimalPoint,
+            CultureInfo.InvariantCulture,
+            out percentage);
+
+        if (!isValid)
+        {
+            AlcoholPercentageError = "Ange ett giltigt tal.";
+        }
+        else if (percentage < 8 || percentage > 20)
+        {
+            AlcoholPercentageError =
+                "Alkoholhalten måste vara mellan 8 och 20 %.";
+        }
+        else
+        {
+            AlcoholPercentageError = null;
+        }
+    }
+
+    // Validate the entire form
+
+    private bool ValidateWineInputs(
+        out int year,
+        out decimal percentage)
+    {
+        _validationEnabled = true;
+
+        ValidateWineName();
+        ValidateWineDescription();
+        ValidateWineProducer();
+        ValidateWineCountry();
+        ValidateCustomWineType();
+        ValidateWineGrape();
+        ValidateWineYear(out year);
+        ValidateAlcoholPercentage(out percentage);
+
+        return WineNameError is null &&
+               WineDescriptionError is null &&
+               WineProducerError is null &&
+               WineCountryError is null &&
+               CustomWineTypeError is null &&
+               WineGrapeError is null &&
+               WineYearError is null &&
+               AlcoholPercentageError is null;
+    }
+
+    private void ClearValidationErrors()
+    {
+        _validationEnabled = false;
+
+        WineNameError = null;
+        WineDescriptionError = null;
+        WineProducerError = null;
+        WineCountryError = null;
+        CustomWineTypeError = null;
+        WineGrapeError = null;
+        WineYearError = null;
+        AlcoholPercentageError = null;
+    }
+
+    // Select image
+
     public void SetSelectedImage(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+
+        ClearStatusMessages();
 
         SelectedImagePath = filePath;
         SelectedImageName = Path.GetFileName(filePath);
     }
 
-    // Load wine for adding or editing
+    // Load wine
+
     public async Task LoadWineAsync(Guid? wineId)
     {
         _editingWine = null;
+
         IsEditMode = wineId.HasValue;
+
         ResetForm();
-        StatusMessage = string.Empty;
+        ClearStatusMessages();
 
         if (!wineId.HasValue)
             return;
@@ -138,7 +441,7 @@ public partial class WineEditorViewModel(
 
             if (wine is null)
             {
-                StatusMessage = "Vinet kunde inte hittas.";
+                ShowErrorMessage("Vinet kunde inte hittas.");
                 return;
             }
 
@@ -161,48 +464,53 @@ public partial class WineEditorViewModel(
             RecommendedFood = wine.RecommendedFood ?? string.Empty;
             IsFineWine = wine.IsFineWine;
 
-            // Display existing image
             CurrentImageReference = wine.ImageReference;
 
             SelectedImageName =
                 string.IsNullOrWhiteSpace(wine.ImageReference)
                     ? "Ingen bild vald"
                     : "Bild sparad – välj en ny bild för att ersätta";
+
+            OnPropertyChanged(nameof(CanRemoveSavedImage));
         }
         catch (Exception)
         {
-            StatusMessage = "Det gick inte att hämta vinet.";
+            ShowErrorMessage("Det gick inte att hämta vinet.");
         }
     }
 
-    // Remove the saved image without deleting the wine
+    // Remove saved image
+
     public async Task RemoveWineImageAsync()
     {
-        if (!CanRemoveSavedImage || _editingWine is null)
+        if (!CanRemoveSavedImage ||
+            _editingWine is null ||
+            SaveWineCommand.IsRunning)
+        {
             return;
+        }
 
         IsRemovingImage = true;
-        StatusMessage = string.Empty;
+
+        ClearStatusMessages();
 
         try
         {
             await _wineService.RemoveWineImageAsync(
                 _editingWine.WineId);
 
-            // Keep the editor model synchronized
             _editingWine.ImageReference = null;
 
-            // Clear the existing and pending image previews
             CurrentImageReference = null;
             SelectedImagePath = null;
             SelectedImageName = "Ingen bild vald";
 
-            StatusMessage =
-                "Bilden har tagits bort. Övriga ändringar är inte sparade.";
+            ShowSuccessMessage(
+                "Bilden har tagits bort. Övriga ändringar är inte sparade.");
         }
         catch (Exception)
         {
-            StatusMessage = "Det gick inte att ta bort bilden.";
+            ShowErrorMessage("Det gick inte att ta bort bilden.");
         }
         finally
         {
@@ -210,143 +518,22 @@ public partial class WineEditorViewModel(
         }
     }
 
-    // Validate all wine inputs before saving
-    private bool ValidateWineInputs(
-        out int year,
-        out decimal percentage)
-    {
-        List<string> errors = [];
+    // Save wine
 
-        year = 0;
-        percentage = 0;
-
-        // Validate wine name
-        if (string.IsNullOrWhiteSpace(WineName))
-        {
-            errors.Add("Du måste ange vinets namn.");
-        }
-
-        // Validate description
-        if (string.IsNullOrWhiteSpace(WineDescription))
-        {
-            errors.Add("Du måste ange en beskrivning.");
-        }
-        else if (WineDescription.Trim().Length > 1000)
-        {
-            errors.Add(
-                "Beskrivningen får vara högst 1 000 tecken.");
-        }
-
-        // Validate producer
-        if (string.IsNullOrWhiteSpace(WineProducer))
-        {
-            errors.Add("Du måste ange en producent.");
-        }
-
-        // Validate country
-        if (string.IsNullOrWhiteSpace(WineCountry))
-        {
-            errors.Add("Du måste ange ett land.");
-        }
-
-        // Custom wine type is required when Other is selected
-        if (SelectedWineType == WineType.Other &&
-            string.IsNullOrWhiteSpace(CustomWineType))
-        {
-            errors.Add("Du måste ange en annan vintyp.");
-        }
-
-        // Validate grape
-        if (string.IsNullOrWhiteSpace(WineGrape))
-        {
-            errors.Add("Du måste ange en druva.");
-        }
-
-        // Validate vintage year
-        if (string.IsNullOrWhiteSpace(WineYear))
-        {
-            errors.Add("Du måste ange en årgång.");
-        }
-        else if (!int.TryParse(WineYear, out year))
-        {
-            errors.Add("Årgången måste vara ett heltal.");
-        }
-        else if (year < 1800)
-        {
-            errors.Add(
-                "Årgången får inte vara tidigare än 1800.");
-        }
-        else if (year > DateTime.Now.Year)
-        {
-            errors.Add(
-                $"Årgången får inte vara senare än {DateTime.Now.Year}.");
-        }
-
-        // Validate alcohol percentage
-        if (string.IsNullOrWhiteSpace(AlcoholPercentage))
-        {
-            errors.Add("Du måste ange alkoholhalten.");
-        }
-        else
-        {
-            bool validPercentage = decimal.TryParse(
-                AlcoholPercentage,
-                NumberStyles.AllowDecimalPoint,
-                CultureInfo.GetCultureInfo("sv-SE"),
-                out percentage);
-
-            // Also accept a decimal point instead of comma
-            if (!validPercentage)
-            {
-                validPercentage = decimal.TryParse(
-                    AlcoholPercentage,
-                    NumberStyles.AllowDecimalPoint,
-                    CultureInfo.InvariantCulture,
-                    out percentage);
-            }
-
-            if (!validPercentage)
-            {
-                errors.Add(
-                    "Ange alkoholhalten som ett giltigt tal.");
-            }
-            else if (percentage < 8 || percentage > 20)
-            {
-                errors.Add(
-                    "Alkoholhalten måste vara mellan 8 och 20 %.");
-            }
-        }
-
-        // Display all validation errors
-        if (errors.Count > 0)
-        {
-            StatusMessage =
-                "Kontrollera följande uppgifter:\n• " +
-                string.Join("\n• ", errors);
-
-            return false;
-        }
-
-        return true;
-    }
-
-    // Save new wine or update existing wine
     [RelayCommand]
     private async Task SaveWineAsync()
     {
         if (IsRemovingImage)
             return;
 
-        StatusMessage = string.Empty;
+        ClearStatusMessages();
 
         if (IsEditMode && _editingWine is null)
         {
-            StatusMessage =
-                "Det finns inget vin att uppdatera.";
+            ShowErrorMessage("Det finns inget vin att uppdatera.");
             return;
         }
 
-        // Validate all inputs before saving
         if (!ValidateWineInputs(
             out int year,
             out decimal percentage))
@@ -356,28 +543,25 @@ public partial class WineEditorViewModel(
 
         try
         {
+            using FileStream? imageStream =
+                SelectedImagePath is null
+                    ? null
+                    : File.OpenRead(SelectedImagePath);
+
+            string? imageFileName =
+                SelectedImagePath is null
+                    ? null
+                    : Path.GetFileName(SelectedImagePath);
+
             if (IsEditMode)
             {
-                // Validate domain values before updating
                 WineName validatedName = new(WineName);
-
-                WineDescription validatedDescription =
-                    new(WineDescription);
-
-                WineProducer validatedProducer =
-                    new(WineProducer);
-
-                WineCountry validatedCountry =
-                    new(WineCountry);
-
-                WineGrape validatedGrape =
-                    new(WineGrape);
-
-                WineYear validatedYear =
-                    new(year);
-
-                WinePercentage validatedPercentage =
-                    new(percentage);
+                WineDescription validatedDescription = new(WineDescription);
+                WineProducer validatedProducer = new(WineProducer);
+                WineCountry validatedCountry = new(WineCountry);
+                WineGrape validatedGrape = new(WineGrape);
+                WineYear validatedYear = new(year);
+                WinePercentage validatedPercentage = new(percentage);
 
                 Wine wine = _editingWine!;
 
@@ -387,27 +571,22 @@ public partial class WineEditorViewModel(
                 wine.WineCountry = validatedCountry;
                 wine.WineRegion = WineRegion;
                 wine.WineType = SelectedWineType;
-                wine.CustomWineType = CustomWineType;
+
+                wine.CustomWineType = IsCustomWineTypeVisible
+                    ? CustomWineType
+                    : null;
+
                 wine.WineGrape = validatedGrape;
                 wine.WineYear = validatedYear;
                 wine.AlcoholPercentage = validatedPercentage;
                 wine.RecommendedFood = RecommendedFood;
                 wine.IsFineWine = IsFineWine;
 
-                // Open selected image, if any
-                using FileStream? imageStream =
-                    SelectedImagePath is null
-                        ? null
-                        : File.OpenRead(SelectedImagePath);
-
                 await _wineService.UpdateWineAsync(
                     wine,
                     imageStream: imageStream,
-                    imageFileName: SelectedImagePath is null
-                        ? null
-                        : Path.GetFileName(SelectedImagePath));
+                    imageFileName: imageFileName);
 
-                // Switch preview to the saved image
                 CurrentImageReference = wine.ImageReference;
                 SelectedImagePath = null;
 
@@ -416,16 +595,12 @@ public partial class WineEditorViewModel(
                         ? "Ingen bild vald"
                         : "Bild sparad – välj en ny bild för att ersätta";
 
-                StatusMessage = "Ändringarna har sparats!";
+                ClearValidationErrors();
+
+                ShowSuccessMessage("Ändringarna har sparats!");
             }
             else
             {
-                // Open selected image, if any
-                using FileStream? imageStream =
-                    SelectedImagePath is null
-                        ? null
-                        : File.OpenRead(SelectedImagePath);
-
                 await _wineService.AddWineAsync(
                     wineName: WineName,
                     wineDescription: WineDescription,
@@ -433,46 +608,49 @@ public partial class WineEditorViewModel(
                     wineCountry: WineCountry,
                     wineRegion: WineRegion,
                     wineType: SelectedWineType,
-                    customWineType: CustomWineType,
+                    customWineType: IsCustomWineTypeVisible
+                        ? CustomWineType
+                        : null,
                     wineGrape: WineGrape,
                     wineYear: year,
                     alcoholPercentage: percentage,
                     recommendedFood: RecommendedFood,
                     imageStream: imageStream,
-                    imageFileName: SelectedImagePath is null
-                        ? null
-                        : Path.GetFileName(SelectedImagePath),
+                    imageFileName: imageFileName,
                     isFineWine: IsFineWine);
 
                 ResetForm();
-                StatusMessage = "Vinet har sparats!";
+
+                ShowSuccessMessage("Vinet har sparats!");
             }
         }
         catch (InvalidDataException)
         {
-            StatusMessage =
-                "Bilden måste vara en giltig JPG- eller PNG-fil och högst 10 MB.";
+            ShowErrorMessage(
+                "Bilden måste vara en giltig JPG- eller PNG-fil och högst 10 MB.");
         }
         catch (ArgumentException)
         {
-            StatusMessage =
-                "Kontrollera vinets uppgifter och bildformat.";
+            ShowErrorMessage(
+                "Kontrollera vinets uppgifter och bildformat.");
         }
         catch (IOException)
         {
-            StatusMessage =
-                "Det gick inte att läsa eller spara bildfilen.";
+            ShowErrorMessage(
+                "Det gick inte att läsa eller spara bildfilen.");
         }
         catch (Exception)
         {
-            StatusMessage =
-                "Det gick inte att spara vinet.";
+            ShowErrorMessage("Det gick inte att spara vinet.");
         }
     }
 
-    // Clear form fields
+    // Reset form
+
     private void ResetForm()
     {
+        ClearValidationErrors();
+
         WineName = string.Empty;
         WineDescription = string.Empty;
         WineProducer = string.Empty;
