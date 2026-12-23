@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using WineApp.Api.DTOs;
 using WineApp.Application.Wines;
+using WineApp.Domain.Wines.Models;
 
 namespace WineApp.Api.Controllers;
 
@@ -14,7 +15,30 @@ public class WinesController(IWineService wineService) : ControllerBase
     {
         var wines = await wineService.GetAllWinesAsync();
 
-        var response = wines.Select(wine => new WineResponse
+        return Ok(wines.Select(MapToResponse).ToList());
+    }
+
+    // GET: api/wines/{id}
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<WineResponse>> GetWineById(Guid id)
+    {
+        var wine = await wineService.GetWineByIdAsync(id);
+
+        if (wine is null)
+        {
+            return NotFound(new
+            {
+                message = "Vinet hittades inte."
+            });
+        }
+
+        return Ok(MapToResponse(wine));
+    }
+
+    // Map domain model to response DTO
+    private static WineResponse MapToResponse(Wine wine)
+    {
+        return new WineResponse
         {
             WineId = wine.WineId,
             WineName = wine.WineName.Value,
@@ -30,8 +54,6 @@ public class WinesController(IWineService wineService) : ControllerBase
             RecommendedFood = wine.RecommendedFood,
             ImageReference = wine.ImageReference,
             IsFineWine = wine.IsFineWine
-        }).ToList();
-
-        return Ok(response);
+        };
     }
 }
