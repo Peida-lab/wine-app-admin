@@ -4,113 +4,135 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Smak Wines">
 
-    <NavigationView
-        x:Name="MainNavigation"
-        PaneTitle=""
-        PaneDisplayMode="Left"
-        OpenPaneLength="180"
-        IsPaneToggleButtonVisible="False"
-        IsPaneOpen="True"
-        RequestedTheme="Dark"
-        Background="#1E1E1E"
-        IsSettingsVisible="False"
-        IsBackButtonVisible="Collapsed">
+    <Grid Background="#1E1E1E">
 
-        <!-- Navigation colors -->
-        <NavigationView.Resources>
+        <NavigationView
+            x:Name="MainNavigation"
+            PaneTitle=""
+            PaneDisplayMode="Left"
+            OpenPaneLength="180"
+            IsPaneToggleButtonVisible="False"
+            IsPaneOpen="True"
+            RequestedTheme="Dark"
+            Background="#1E1E1E"
+            IsSettingsVisible="False"
+            IsBackButtonVisible="Collapsed">
 
-            <SolidColorBrush
-                x:Key="NavigationViewDefaultPaneBackground"
-                Color="#1E1E1E"/>
+            <!-- Navigation colors -->
+            <NavigationView.Resources>
 
-            <SolidColorBrush
-                x:Key="NavigationViewExpandedPaneBackground"
-                Color="#1E1E1E"/>
+                <SolidColorBrush
+                    x:Key="NavigationViewDefaultPaneBackground"
+                    Color="#1E1E1E"/>
 
-            <SolidColorBrush
-                x:Key="NavigationViewContentBackground"
-                Color="#FFFFFF"/>
+                <SolidColorBrush
+                    x:Key="NavigationViewExpandedPaneBackground"
+                    Color="#1E1E1E"/>
 
-            <SolidColorBrush
-                x:Key="NavigationViewItemBackgroundSelected"
-                Color="#403829"/>
+                <SolidColorBrush
+                    x:Key="NavigationViewContentBackground"
+                    Color="#FAF6EF"/>
 
-            <SolidColorBrush
-                x:Key="NavigationViewItemBackgroundPointerOver"
-                Color="#303030"/>
+                <SolidColorBrush
+                    x:Key="NavigationViewItemBackgroundSelected"
+                    Color="#403829"/>
 
-            <SolidColorBrush
-                x:Key="NavigationViewItemBackgroundSelectedPointerOver"
-                Color="#50452F"/>
+                <SolidColorBrush
+                    x:Key="NavigationViewItemBackgroundPointerOver"
+                    Color="#303030"/>
 
-            <SolidColorBrush
-                x:Key="NavigationViewSelectionIndicatorForeground"
-                Color="#C2A36B"/>
+                <SolidColorBrush
+                    x:Key="NavigationViewItemBackgroundSelectedPointerOver"
+                    Color="#50452F"/>
 
-        </NavigationView.Resources>
+                <SolidColorBrush
+                    x:Key="NavigationViewSelectionIndicatorForeground"
+                    Color="#C2A36B"/>
 
-        <!-- Smak logo -->
-        <NavigationView.PaneHeader>
-            <Grid Margin="20,10,20,20">
-                <Image
-                    Source="ms-appx:///Assets/SmakLogoHighRes.png"
-                    Width="130"
-                    Height="55"
-                    Stretch="Uniform"
-                    HorizontalAlignment="Center"/>
-            </Grid>
-        </NavigationView.PaneHeader>
+            </NavigationView.Resources>
 
-        <!-- Navigation menu -->
-        <NavigationView.MenuItems>
+            <!-- Smak logo -->
+            <NavigationView.PaneHeader>
+                <Grid Margin="20,10,20,20">
+                    <Image
+                        Source="ms-appx:///Assets/SmakLogoHighRes.png"
+                        Width="130"
+                        Height="55"
+                        Stretch="Uniform"
+                        HorizontalAlignment="Center"/>
+                </Grid>
+            </NavigationView.PaneHeader>
 
-            <NavigationViewItem
-                Content="Översikt"
-                Foreground="White"
-                Tag="Home">
+            <!-- Navigation menu -->
+            <NavigationView.MenuItems>
 
-                <NavigationViewItem.Icon>
-                    <SymbolIcon
-                        Symbol="Home"
-                        Foreground="#C2A36B"/>
-                </NavigationViewItem.Icon>
+                <NavigationViewItem
+                    Content="Översikt"
+                    Foreground="White"
+                    Tag="Home">
 
-            </NavigationViewItem>
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon
+                            Symbol="Home"
+                            Foreground="#C2A36B"/>
+                    </NavigationViewItem.Icon>
 
-            <NavigationViewItem
-                Content="Viner"
-                Foreground="White"
-                Tag="Wines">
+                </NavigationViewItem>
 
-                <NavigationViewItem.Icon>
-                    <SymbolIcon
-                        Symbol="Library"
-                        Foreground="#C2A36B"/>
-                </NavigationViewItem.Icon>
+                <NavigationViewItem
+                    Content="Viner"
+                    Foreground="White"
+                    Tag="Wines">
 
-            </NavigationViewItem>
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon
+                            Symbol="Library"
+                            Foreground="#C2A36B"/>
+                    </NavigationViewItem.Icon>
 
-            <NavigationViewItem
-                Content="Lägg till vin"
-                Foreground="White"
-                Tag="WineEditor">
+                </NavigationViewItem>
 
-                <NavigationViewItem.Icon>
-                    <SymbolIcon
-                        Symbol="Add"
-                        Foreground="#C2A36B"/>
-                </NavigationViewItem.Icon>
+                <NavigationViewItem
+                    Content="Lägg till vin"
+                    Foreground="White"
+                    Tag="WineEditor">
 
-            </NavigationViewItem>
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon
+                            Symbol="Add"
+                            Foreground="#C2A36B"/>
+                    </NavigationViewItem.Icon>
 
-        </NavigationView.MenuItems>
+                </NavigationViewItem>
 
-        <!-- Application pages -->
-        <Frame
-            x:Name="ContentFrame"
-            RequestedTheme="Light"
-            Background="White"/>
+            </NavigationView.MenuItems>
 
-    </NavigationView>
+            <!-- Application pages -->
+            <Frame
+                x:Name="ContentFrame"
+                RequestedTheme="Light"
+                Background="#FAF6EF"/>
+
+        </NavigationView>
+
+        <!-- Smak decorative pattern -->
+        <Grid
+            Width="180"
+            Margin="0,220,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Stretch"
+            IsHitTestVisible="False">
+
+            <Image
+                Source="/Assets/SmakPattern.png"
+                Width="180"
+                VerticalAlignment="Bottom"
+                HorizontalAlignment="Center"
+                Stretch="Uniform"
+                Opacity="1"/>
+
+        </Grid>
+
+    </Grid>
 
 </Window>
