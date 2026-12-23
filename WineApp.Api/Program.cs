@@ -1,14 +1,25 @@
+using WineApp.Application;
+using WineApp.Infrastructure;
+using WineApp.Infrastructure.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Application services
+builder.Services.AddApplication();
 
+// Infrastructure services
+builder.Services.AddInfrastructure();
+
+// API services
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Initialize database and apply pending migrations
+await app.Services.InitializeDatabaseAsync();
+
+// OpenAPI documentation
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
