@@ -4,227 +4,408 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:WineApp.Presentation.Controls">
 
-    <!-- Resources -->
     <Page.Resources>
-        <controls:WineTypeDisplayConverter
-            x:Key="WineTypeDisplayConverter"/>
+
+        <controls:WineTypeDisplayConverter x:Key="WineTypeDisplayConverter" />
+
+        <!--  Gold accents  -->
+
+        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="{StaticResource SmakGoldColor}" />
+
+        <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="{StaticResource SmakGoldColor}" />
+
+        <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="{StaticResource SmakGoldColor}" />
+
+        <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="{StaticResource GoldPressedColor}" />
+
+        <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="{StaticResource SmakGoldColor}" />
+
+        <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="{StaticResource SmakGoldColor}" />
+
+        <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="{StaticResource GoldPressedColor}" />
+
+        <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="{StaticResource SmakGoldColor}" />
+
+        <!--  Editor cards  -->
+
+        <Style x:Key="EditorCardStyle" TargetType="Border">
+
+            <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="20" />
+
+        </Style>
+
+        <!--  Text fields  -->
+
+        <Style TargetType="TextBox">
+
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{StaticResource HeadingBrush}" />
+            <Setter Property="SelectionHighlightColor" Value="{StaticResource SmakGoldBrush}" />
+
+        </Style>
+
+        <!--  Section headings  -->
+
+        <Style x:Key="EditorSectionTitleStyle" TargetType="TextBlock">
+
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource HeadingBrush}" />
+
+        </Style>
+
     </Page.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled"
+        VerticalScrollBarVisibility="Auto">
 
-        <StackPanel
-            Margin="30"
-            Spacing="20"
-            MaxWidth="900"
-            HorizontalAlignment="Left">
+        <StackPanel Margin="30" Spacing="20">
 
-            <!-- Rubrik -->
+            <!--  Page header  -->
+
             <StackPanel Spacing="6">
 
-                <TextBlock
-                    Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}"
-                    FontSize="30"
-                    FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}" />
+
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Text="Hantera vinets information." />
 
                 <TextBlock
-                    Text="Hantera vinets information."
-                    Opacity="0.7"/>
-
-                <TextBlock
-                    Text="* Obligatoriska fält"
+                    Margin="0,4,0,0"
                     FontSize="13"
-                    Opacity="0.7"
-                    Margin="0,6,0,0"/>
+                    Foreground="{StaticResource SecondaryTextBrush}"
+                    Text="* Obligatoriska fält" />
 
             </StackPanel>
 
-            <!-- Grunduppgifter -->
-            <TextBlock
-                Text="Grunduppgifter"
-                FontSize="20"
-                FontWeight="SemiBold"/>
+            <!--  Main editor layout  -->
 
-            <TextBox
-                Header="Vinets namn *"
-                PlaceholderText="Ange vinets namn"
-                Text="{x:Bind ViewModel.WineName, Mode=TwoWay}"/>
-
-            <TextBox
-                Header="Beskrivning *"
-                PlaceholderText="Beskriv vinet"
-                AcceptsReturn="True"
-                TextWrapping="Wrap"
-                Height="100"
-                Text="{x:Bind ViewModel.WineDescription, Mode=TwoWay}"/>
-
-            <TextBox
-                Header="Producent *"
-                PlaceholderText="Ange producent"
-                Text="{x:Bind ViewModel.WineProducer, Mode=TwoWay}"/>
-
-            <!-- Ursprung -->
-            <TextBlock
-                Text="Ursprung"
-                FontSize="20"
-                FontWeight="SemiBold"/>
-
-            <Grid ColumnSpacing="16">
-
+            <Grid ColumnSpacing="20" RowSpacing="20">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <TextBox
-                    Grid.Column="0"
-                    Header="Land *"
-                    PlaceholderText="Exempelvis Frankrike"
-                    Text="{x:Bind ViewModel.WineCountry, Mode=TwoWay}"/>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                <TextBox
-                    Grid.Column="1"
-                    Header="Region"
-                    PlaceholderText="Exempelvis Bordeaux"
-                    Text="{x:Bind ViewModel.WineRegion, Mode=TwoWay}"/>
+                <!--  Left column  -->
 
-            </Grid>
-
-            <!-- Vininformation -->
-            <TextBlock
-                Text="Vininformation"
-                FontSize="20"
-                FontWeight="SemiBold"/>
-
-            <controls:NoWheelComboBox
-                Header="Vintyp *"
-                HorizontalAlignment="Stretch"
-                ItemsSource="{x:Bind ViewModel.WineTypes}"
-                SelectedItem="{x:Bind ViewModel.SelectedWineType, Mode=TwoWay}">
-
-                <controls:NoWheelComboBox.ItemTemplate>
-                    <DataTemplate>
-                        <TextBlock
-                            Text="{Binding Converter={StaticResource WineTypeDisplayConverter}}"/>
-                    </DataTemplate>
-                </controls:NoWheelComboBox.ItemTemplate>
-
-            </controls:NoWheelComboBox>
-
-            <!-- Obligatoriskt endast vid Övrigt -->
-            <TextBox
-                Header="Annan vintyp * (vid Övrigt)"
-                PlaceholderText="Fyll i om vintypen är Övrigt"
-                Text="{x:Bind ViewModel.CustomWineType, Mode=TwoWay}"/>
-
-            <TextBox
-                Header="Druva *"
-                PlaceholderText="Exempelvis Merlot"
-                Text="{x:Bind ViewModel.WineGrape, Mode=TwoWay}"/>
-
-            <Grid ColumnSpacing="16">
-
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <TextBox
-                    Grid.Column="0"
-                    Header="Årgång *"
-                    PlaceholderText="Exempelvis 2020"
-                    Text="{x:Bind ViewModel.WineYear, Mode=TwoWay}"/>
-
-                <TextBox
-                    Grid.Column="1"
-                    Header="Alkoholhalt (%) *"
-                    PlaceholderText="Exempelvis 13,5"
-                    Text="{x:Bind ViewModel.AlcoholPercentage, Mode=TwoWay}"/>
-
-            </Grid>
-
-            <TextBox
-                Header="Rekommenderad mat"
-                PlaceholderText="Vilken mat passar till vinet?"
-                Text="{x:Bind ViewModel.RecommendedFood, Mode=TwoWay}"/>
-
-            <!-- Klassificering -->
-            <TextBlock
-                Text="Klassificering"
-                FontSize="20"
-                FontWeight="SemiBold"/>
-
-            <ToggleSwitch
-                Header="Klassificering"
-                OnContent="Fine Wine"
-                OffContent="Husvin"
-                IsOn="{x:Bind ViewModel.IsFineWine, Mode=TwoWay}"/>
-
-            <!-- Bild -->
-            <TextBlock
-                Text="Bild"
-                FontSize="20"
-                FontWeight="SemiBold"/>
-
-            <StackPanel Spacing="12">
-
-                <!-- Image preview -->
-                <Border
-                    Width="170"
-                    Height="200"
-                    Padding="8"
-                    HorizontalAlignment="Left"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8">
-
-                    <controls:WineImage
-                        ImageReference="{x:Bind ViewModel.CurrentImageReference, Mode=OneWay}"
-                        SelectedImagePath="{x:Bind ViewModel.SelectedImagePath, Mode=OneWay}"/>
-
-                </Border>
-
-                <!-- Image actions -->
                 <StackPanel
-                    Orientation="Horizontal"
-                    Spacing="12">
+                    x:Name="FormPanel"
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Spacing="18">
 
-                    <Button
-                        Content="Välj bild"
-                        Click="ChooseImage_Click"/>
+                    <!--  Basic information  -->
 
-                    <Button
-                        Content="Ta bort bild"
-                        Click="RemoveImage_Click"
-                        IsEnabled="{x:Bind ViewModel.CanRemoveSavedImage, Mode=OneWay}"/>
+                    <Border Style="{StaticResource EditorCardStyle}">
+
+                        <StackPanel Spacing="16">
+
+                            <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Grunduppgifter" />
+
+                            <Grid ColumnSpacing="16">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBox
+                                    Grid.Column="0"
+                                    Header="Vinets namn *"
+                                    PlaceholderText="Ange vinets namn"
+                                    Text="{x:Bind ViewModel.WineName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBox
+                                    Grid.Column="1"
+                                    Header="Producent *"
+                                    PlaceholderText="Ange producent"
+                                    Text="{x:Bind ViewModel.WineProducer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            </Grid>
+
+                            <TextBox
+                                Height="100"
+                                AcceptsReturn="True"
+                                Header="Beskrivning *"
+                                PlaceholderText="Beskriv vinets smak, doft och karaktär..."
+                                Text="{x:Bind ViewModel.WineDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                TextWrapping="Wrap" />
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <!--  Origin  -->
+
+                    <Border Style="{StaticResource EditorCardStyle}">
+
+                        <StackPanel Spacing="16">
+
+                            <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Ursprung" />
+
+                            <Grid ColumnSpacing="16">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBox
+                                    Grid.Column="0"
+                                    Header="Land *"
+                                    PlaceholderText="Exempelvis Frankrike"
+                                    Text="{x:Bind ViewModel.WineCountry, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBox
+                                    Grid.Column="1"
+                                    Header="Region"
+                                    PlaceholderText="Exempelvis Bordeaux"
+                                    Text="{x:Bind ViewModel.WineRegion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            </Grid>
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <!--  Wine information  -->
+
+                    <Border Style="{StaticResource EditorCardStyle}">
+
+                        <StackPanel Spacing="16">
+
+                            <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Vininformation" />
+
+                            <Grid ColumnSpacing="16">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <controls:NoWheelComboBox
+                                    Grid.Column="0"
+                                    MinHeight="36"
+                                    HorizontalAlignment="Stretch"
+                                    CornerRadius="8"
+                                    Header="Vintyp *"
+                                    ItemsSource="{x:Bind ViewModel.WineTypes}"
+                                    SelectedItem="{x:Bind ViewModel.SelectedWineType, Mode=TwoWay}">
+
+                                    <controls:NoWheelComboBox.ItemTemplate>
+
+                                        <DataTemplate>
+
+                                            <TextBlock Text="{Binding Converter={StaticResource WineTypeDisplayConverter}}" />
+
+                                        </DataTemplate>
+
+                                    </controls:NoWheelComboBox.ItemTemplate>
+
+                                </controls:NoWheelComboBox>
+
+                                <TextBox
+                                    Grid.Column="1"
+                                    Header="Druva *"
+                                    PlaceholderText="Exempelvis Merlot"
+                                    Text="{x:Bind ViewModel.WineGrape, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            </Grid>
+
+                            <TextBox
+                                Header="Annan vintyp (vid Övrigt) *"
+                                PlaceholderText="Ange annan vintyp"
+                                Text="{x:Bind ViewModel.CustomWineType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <Grid ColumnSpacing="16">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBox
+                                    Grid.Column="0"
+                                    Header="Årgång *"
+                                    InputScope="Number"
+                                    MaxLength="4"
+                                    PlaceholderText="Exempelvis 2020"
+                                    Text="{x:Bind ViewModel.WineYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBox
+                                    Grid.Column="1"
+                                    Header="Alkoholhalt (%) *"
+                                    InputScope="Number"
+                                    PlaceholderText="Exempelvis 13,5"
+                                    Text="{x:Bind ViewModel.AlcoholPercentage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            </Grid>
+
+                            <TextBox
+                                Height="76"
+                                AcceptsReturn="True"
+                                Header="Rekommenderad mat"
+                                PlaceholderText="Vilken mat passar till vinet?"
+                                Text="{x:Bind ViewModel.RecommendedFood, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                TextWrapping="Wrap" />
+
+                        </StackPanel>
+
+                    </Border>
 
                 </StackPanel>
 
-                <!-- Image status -->
-                <TextBlock
-                    Text="{x:Bind ViewModel.SelectedImageName, Mode=OneWay}"
-                    Opacity="0.7"
-                    TextWrapping="Wrap"/>
+                <!--  Right column  -->
 
-            </StackPanel>
+                <StackPanel
+                    x:Name="SidePanel"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Spacing="18">
 
-            <!-- Spara -->
-            <StackPanel Spacing="12">
+                    <!--  Wine image  -->
 
-                <Button
-                    Content="{x:Bind ViewModel.SaveButtonText, Mode=OneWay}"
-                    HorizontalAlignment="Left"
-                    Style="{StaticResource AccentButtonStyle}"
-                    Command="{x:Bind ViewModel.SaveWineCommand}"
-                    MinWidth="140"/>
+                    <Border Style="{StaticResource EditorCardStyle}">
 
-                <!-- Statusmeddelande -->
-                <TextBlock
-                    Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                    TextWrapping="Wrap"/>
+                        <StackPanel Spacing="16">
 
-            </StackPanel>
+                            <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Bild" />
+
+                            <Border
+                                Height="260"
+                                Padding="16"
+                                Background="{StaticResource WhiteTextBrush}"
+                                BorderBrush="{StaticResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10">
+
+                                <controls:WineImage ImageReference="{x:Bind ViewModel.CurrentImageReference, Mode=OneWay}" SelectedImagePath="{x:Bind ViewModel.SelectedImagePath, Mode=OneWay}" />
+
+                            </Border>
+
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{StaticResource SecondaryTextBrush}"
+                                Text="{x:Bind ViewModel.SelectedImageName, Mode=OneWay}"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap" />
+
+                            <Button
+                                Width="Auto"
+                                HorizontalAlignment="Stretch"
+                                Click="ChooseImage_Click"
+                                Content="Välj bild"
+                                Style="{StaticResource EditButtonStyle}" />
+
+                            <Button
+                                Width="Auto"
+                                HorizontalAlignment="Stretch"
+                                Click="RemoveImage_Click"
+                                Content="Ta bort bild"
+                                IsEnabled="{x:Bind ViewModel.CanRemoveSavedImage, Mode=OneWay}"
+                                Style="{StaticResource DeleteButtonStyle}" />
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <!--  Classification  -->
+
+                    <Border Style="{StaticResource EditorCardStyle}">
+
+                        <StackPanel Spacing="14">
+
+                            <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Klassificering" />
+
+                            <ToggleSwitch
+                                HorizontalAlignment="Left"
+                                IsOn="{x:Bind ViewModel.IsFineWine, Mode=TwoWay}"
+                                OffContent="Husvin"
+                                OnContent="Fine Wine" />
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <!--  Save wine  -->
+
+                    <Button
+                        Height="44"
+                        HorizontalAlignment="Stretch"
+                        Command="{x:Bind ViewModel.SaveWineCommand}"
+                        Content="{x:Bind ViewModel.SaveButtonText, Mode=OneWay}"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+
+                    <!--  Status message  -->
+
+                    <TextBlock
+                        FontSize="13"
+                        Foreground="{StaticResource BodyTextBrush}"
+                        LineHeight="22"
+                        Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                        TextWrapping="Wrap" />
+
+                </StackPanel>
+
+                <!--  Responsive layout  -->
+
+                <VisualStateManager.VisualStateGroups>
+
+                    <VisualStateGroup>
+
+                        <VisualState x:Name="WideLayout">
+
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="1000" />
+                            </VisualState.StateTriggers>
+
+                            <VisualState.Setters>
+
+                                <Setter Target="SidePanel.Width" Value="260" />
+                                <Setter Target="SidePanel.(Grid.Row)" Value="0" />
+                                <Setter Target="SidePanel.(Grid.Column)" Value="1" />
+
+                            </VisualState.Setters>
+
+                        </VisualState>
+
+                        <VisualState x:Name="CompactLayout">
+
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+
+                            <VisualState.Setters>
+
+                                <Setter Target="FormPanel.(Grid.ColumnSpan)" Value="2" />
+                                <Setter Target="SidePanel.(Grid.Row)" Value="1" />
+                                <Setter Target="SidePanel.(Grid.Column)" Value="0" />
+                                <Setter Target="SidePanel.(Grid.ColumnSpan)" Value="2" />
+
+                            </VisualState.Setters>
+
+                        </VisualState>
+
+                    </VisualStateGroup>
+
+                </VisualStateManager.VisualStateGroups>
+            </Grid>
 
         </StackPanel>
 
     </ScrollViewer>
+
 </Page>

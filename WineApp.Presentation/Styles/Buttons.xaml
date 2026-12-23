@@ -161,16 +161,139 @@
     </Style>
 
     <!--  Primary button  -->
+
     <Style
         x:Key="PrimaryButtonStyle"
         BasedOn="{StaticResource BaseButtonStyle}"
         TargetType="Button">
 
-        <Setter Property="Background" Value="{StaticResource SmakGoldBrush}" />
-
+        <Setter Property="Background" Value="{StaticResource FineWineBorderBrush}" />
         <Setter Property="Foreground" Value="{StaticResource SmakCharcoalBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource FineWineBorderBrush}" />
 
-        <Setter Property="BorderBrush" Value="{StaticResource SmakGoldBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+
+                <ControlTemplate TargetType="Button">
+
+                    <Grid x:Name="ButtonContainer">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" />
+
+                        <!--  Hover  -->
+
+                        <Border
+                            x:Name="HoverBackground"
+                            Background="{StaticResource SmakGoldBrush}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsHitTestVisible="False"
+                            Opacity="0" />
+
+                        <!--  Pressed  -->
+
+                        <Border
+                            x:Name="PressedBackground"
+                            Background="{StaticResource GoldPressedBrush}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsHitTestVisible="False"
+                            Opacity="0" />
+
+                        <!--  Button content  -->
+
+                        <ContentPresenter
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}" />
+
+                        <VisualStateManager.VisualStateGroups>
+
+                            <VisualStateGroup x:Name="CommonStates">
+
+                                <VisualStateGroup.Transitions>
+
+                                    <VisualTransition GeneratedDuration="0:0:0.100">
+
+                                        <VisualTransition.GeneratedEasingFunction>
+                                            <CubicEase EasingMode="EaseOut" />
+                                        </VisualTransition.GeneratedEasingFunction>
+
+                                    </VisualTransition>
+
+                                </VisualStateGroup.Transitions>
+
+                                <VisualState x:Name="Normal">
+                                    <Storyboard>
+
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="HoverBackground"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="0"
+                                            Duration="0" />
+
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="PressedBackground"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="0"
+                                            Duration="0" />
+
+                                    </Storyboard>
+                                </VisualState>
+
+                                <VisualState x:Name="PointerOver">
+                                    <Storyboard>
+
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="HoverBackground"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="1"
+                                            Duration="0" />
+
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="PressedBackground"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="0"
+                                            Duration="0" />
+
+                                    </Storyboard>
+                                </VisualState>
+
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="HoverBackground"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="1"
+                                            Duration="0" />
+
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="PressedBackground"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="1"
+                                            Duration="0" />
+
+                                    </Storyboard>
+                                </VisualState>
+
+                                <VisualState x:Name="Disabled">
+
+                                    <VisualState.Setters>
+                                        <Setter Target="ButtonContainer.Opacity" Value="0.45" />
+                                    </VisualState.Setters>
+
+                                </VisualState>
+
+                            </VisualStateGroup>
+
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+
+                </ControlTemplate>
+
+            </Setter.Value>
+        </Setter>
 
     </Style>
 
