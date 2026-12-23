@@ -35,6 +35,71 @@ public class WinesController(IWineService wineService) : ControllerBase
         return Ok(MapToResponse(wine));
     }
 
+    // POST: api/wines
+    [HttpPost]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(12 * 1024 * 1024)]
+    public async Task<IActionResult> CreateWine(
+        [FromForm] CreateWineRequest request)
+    {
+        if (request.Image is { Length: 0 })
+        {
+            return BadRequest(new
+            {
+                message = "Bildfilen är tom."
+            });
+        }
+
+        if (request.Image is { Length: > 10 * 1024 * 1024 })
+        {
+            return BadRequest(new
+            {
+                message = "Bilden får vara högst 10 MB."
+            });
+        }
+
+        try
+        {
+            await using var imageStream =
+                request.Image?.OpenReadStream();
+
+            await wineService.AddWineAsync(
+                wineName: request.WineName,
+                wineDescription: request.WineDescription,
+                wineProducer: request.WineProducer,
+                wineCountry: request.WineCountry,
+                wineRegion: request.WineRegion,
+                wineType: request.WineType!.Value,
+                customWineType: request.CustomWineType,
+                wineGrape: request.WineGrape,
+                wineYear: request.WineYear!.Value,
+                alcoholPercentage: request.AlcoholPercentage!.Value,
+                recommendedFood: request.RecommendedFood,
+                imageStream: imageStream,
+                imageFileName: request.Image?.FileName,
+                isFineWine: request.IsFineWine);
+
+            return StatusCode(StatusCodes.Status201Created, new
+            {
+                message = "Vinet har sparats."
+            });
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new
+            {
+                message = exception.Message
+            });
+        }
+        catch (InvalidDataException exception)
+        {
+            return BadRequest(new
+            {
+                message = exception.Message
+            });
+        }
+    }
+
     // Map domain model to response DTO
     private static WineResponse MapToResponse(Wine wine)
     {
