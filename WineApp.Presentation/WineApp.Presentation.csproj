@@ -18,15 +18,23 @@
 
 	<!-- XAML pages -->
 	<ItemGroup>
+		<None Remove="Assets\SmakPaperTexture.png" />
+		<None Remove="Assets\SmakPattern.png" />
 		<None Remove="Pages\HomePage.xaml" />
 		<None Remove="Pages\WineDetailsPage.xaml" />
 		<None Remove="Pages\WineEditorPage.xaml" />
 		<None Remove="Pages\WinesPage.xaml" />
+		<None Remove="Styles\Buttons.xaml" />
+		<None Remove="Styles\Cards.xaml" />
+		<None Remove="Styles\Colors.xaml" />
+		<None Remove="Styles\Typography.xaml" />
 	</ItemGroup>
 
 	<!-- Application images and assets -->
 	<ItemGroup>
-		<Content Include="Assets\SplashScreen.scale-200.png" />
+		<Content Include="Assets\SplashScreen.scale-200.png">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</Content>
 		<Content Include="Assets\LockScreenLogo.scale-200.png" />
 		<Content Include="Assets\Square150x150Logo.scale-200.png" />
 		<Content Include="Assets\Square44x44Logo.scale-200.png" />
@@ -62,6 +70,29 @@
 		<ProjectReference Include="..\WineApp.Domain\WineApp.Domain.csproj" />
 		<ProjectReference Include="..\WineApp.Infrastructure\WineApp.Infrastructure.csproj" />
 	</ItemGroup>
+	<ItemGroup>
+	  <Content Update="Assets\SmakPaperTexture.png">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Content>
+	  <Content Update="Assets\SmakPattern.png">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Content>
+	</ItemGroup>
+	<ItemGroup>
+	  <Page Update="Styles\Typography.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
+	<ItemGroup>
+	  <Page Update="Styles\Cards.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
+	<ItemGroup>
+	  <Page Update="Styles\Buttons.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
 
 	<!-- Compile XAML pages -->
 	<ItemGroup>
@@ -77,6 +108,11 @@
 		<Page Update="Pages\WineEditorPage.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</Page>
+	</ItemGroup>
+	<ItemGroup>
+	  <Page Update="Styles\Colors.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
 	</ItemGroup>
 
 	<!-- Package and publish -->

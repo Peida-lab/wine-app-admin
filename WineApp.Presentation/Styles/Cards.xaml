@@ -1,0 +1,249 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Statistic card template  -->
+    <ControlTemplate x:Key="StatisticCardTemplate" TargetType="Button">
+
+        <Grid x:Name="CardContainer" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+                <ScaleTransform x:Name="CardScale" ScaleX="1" ScaleY="1" />
+            </Grid.RenderTransform>
+
+            <!--  Default background  -->
+            <Border
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}" />
+
+            <!--  Animated hover background  -->
+            <Border
+                x:Name="HoverBackground"
+                Background="{StaticResource FineWineBackgroundBrush}"
+                BorderBrush="{StaticResource SmakGoldBrush}"
+                BorderThickness="1"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                IsHitTestVisible="False"
+                Opacity="0" />
+
+            <!--  Card content  -->
+            <ContentPresenter
+                Padding="{TemplateBinding Padding}"
+                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                Content="{TemplateBinding Content}"
+                ContentTemplate="{TemplateBinding ContentTemplate}" />
+
+            <VisualStateManager.VisualStateGroups>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <!--  Normal  -->
+                    <VisualState x:Name="Normal">
+
+                        <Storyboard>
+
+                            <DoubleAnimation
+                                Storyboard.TargetName="CardScale"
+                                Storyboard.TargetProperty="ScaleX"
+                                To="1"
+                                Duration="0:0:0.200">
+
+                                <DoubleAnimation.EasingFunction>
+                                    <CubicEase EasingMode="EaseOut" />
+                                </DoubleAnimation.EasingFunction>
+
+                            </DoubleAnimation>
+
+                            <DoubleAnimation
+                                Storyboard.TargetName="CardScale"
+                                Storyboard.TargetProperty="ScaleY"
+                                To="1"
+                                Duration="0:0:0.200">
+
+                                <DoubleAnimation.EasingFunction>
+                                    <CubicEase EasingMode="EaseOut" />
+                                </DoubleAnimation.EasingFunction>
+
+                            </DoubleAnimation>
+
+                            <DoubleAnimation
+                                Storyboard.TargetName="HoverBackground"
+                                Storyboard.TargetProperty="Opacity"
+                                To="0"
+                                Duration="0:0:0.200">
+
+                                <DoubleAnimation.EasingFunction>
+                                    <CubicEase EasingMode="EaseOut" />
+                                </DoubleAnimation.EasingFunction>
+
+                            </DoubleAnimation>
+
+                        </Storyboard>
+
+                    </VisualState>
+
+                    <!--  Hover  -->
+                    <VisualState x:Name="PointerOver">
+
+                        <Storyboard>
+
+                            <DoubleAnimation
+                                Storyboard.TargetName="CardScale"
+                                Storyboard.TargetProperty="ScaleX"
+                                To="1.02"
+                                Duration="0:0:0.200">
+
+                                <DoubleAnimation.EasingFunction>
+                                    <CubicEase EasingMode="EaseOut" />
+                                </DoubleAnimation.EasingFunction>
+
+                            </DoubleAnimation>
+
+                            <DoubleAnimation
+                                Storyboard.TargetName="CardScale"
+                                Storyboard.TargetProperty="ScaleY"
+                                To="1.02"
+                                Duration="0:0:0.200">
+
+                                <DoubleAnimation.EasingFunction>
+                                    <CubicEase EasingMode="EaseOut" />
+                                </DoubleAnimation.EasingFunction>
+
+                            </DoubleAnimation>
+
+                            <DoubleAnimation
+                                Storyboard.TargetName="HoverBackground"
+                                Storyboard.TargetProperty="Opacity"
+                                To="1"
+                                Duration="0:0:0.200">
+
+                                <DoubleAnimation.EasingFunction>
+                                    <CubicEase EasingMode="EaseOut" />
+                                </DoubleAnimation.EasingFunction>
+
+                            </DoubleAnimation>
+
+                        </Storyboard>
+
+                    </VisualState>
+
+                    <!--  Pressed  -->
+                    <VisualState x:Name="Pressed">
+
+                        <Storyboard>
+
+                            <DoubleAnimation
+                                Storyboard.TargetName="CardScale"
+                                Storyboard.TargetProperty="ScaleX"
+                                To="0.98"
+                                Duration="0:0:0.100" />
+
+                            <DoubleAnimation
+                                Storyboard.TargetName="CardScale"
+                                Storyboard.TargetProperty="ScaleY"
+                                To="0.98"
+                                Duration="0:0:0.100" />
+
+                            <DoubleAnimation
+                                Storyboard.TargetName="HoverBackground"
+                                Storyboard.TargetProperty="Opacity"
+                                To="1"
+                                Duration="0:0:0.100" />
+
+                        </Storyboard>
+
+                    </VisualState>
+
+                    <!--  Disabled  -->
+                    <VisualState x:Name="Disabled">
+
+                        <VisualState.Setters>
+
+                            <Setter Target="CardContainer.Opacity" Value="0.4" />
+
+                        </VisualState.Setters>
+
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateManager.VisualStateGroups>
+        </Grid>
+
+    </ControlTemplate>
+
+    <!--  Dashboard statistic cards  -->
+    <Style x:Key="StatisticCardStyle" TargetType="Button">
+
+        <Setter Property="Template" Value="{StaticResource StatisticCardTemplate}" />
+
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="105" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BorderThickness" Value="1" />
+
+        <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}" />
+
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+
+    </Style>
+
+    <!--  Wine cards  -->
+    <Style x:Key="WineCardStyle" TargetType="Border">
+
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="Margin" Value="0,4" />
+
+        <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}" />
+
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+
+    </Style>
+
+    <!--  Wine image frame  -->
+    <Style x:Key="WineImageBorderStyle" TargetType="Border">
+
+        <Setter Property="Width" Value="70" />
+        <Setter Property="Height" Value="86" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+
+        <Setter Property="Background" Value="{StaticResource WhiteTextBrush}" />
+
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+
+    </Style>
+
+    <!--  Fine Wine badge  -->
+    <Style x:Key="FineWineBadgeStyle" TargetType="Border">
+
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="9,4" />
+        <Setter Property="Margin" Value="0,3,0,0" />
+        <Setter Property="BorderThickness" Value="1" />
+
+        <Setter Property="Background" Value="{StaticResource FineWineBackgroundBrush}" />
+
+        <Setter Property="BorderBrush" Value="{StaticResource FineWineBorderBrush}" />
+
+    </Style>
+
+    <!--  Fine Wine badge text  -->
+    <Style x:Key="FineWineBadgeTextStyle" TargetType="TextBlock">
+
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+
+        <Setter Property="Foreground" Value="{StaticResource FineWineTextBrush}" />
+
+    </Style>
+
+</ResourceDictionary>
