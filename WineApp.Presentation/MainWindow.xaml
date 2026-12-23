@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Smak Wines">
 
-    <Grid Background="#1E1E1E">
+    <Grid Background="{StaticResource SmakCharcoalBrush}">
 
         <NavigationView
             x:Name="MainNavigation"
@@ -14,93 +14,100 @@
             IsPaneToggleButtonVisible="False"
             IsPaneOpen="True"
             RequestedTheme="Dark"
-            Background="#1E1E1E"
+            Background="{StaticResource SmakCharcoalBrush}"
             IsSettingsVisible="False"
             IsBackButtonVisible="Collapsed">
 
-            <!-- Navigation colors -->
+            <!-- Navigation resources -->
             <NavigationView.Resources>
 
                 <SolidColorBrush
                     x:Key="NavigationViewDefaultPaneBackground"
-                    Color="#1E1E1E"/>
+                    Color="{StaticResource SmakCharcoalColor}"/>
 
                 <SolidColorBrush
                     x:Key="NavigationViewExpandedPaneBackground"
-                    Color="#1E1E1E"/>
+                    Color="{StaticResource SmakCharcoalColor}"/>
 
                 <SolidColorBrush
                     x:Key="NavigationViewContentBackground"
-                    Color="#FAF6EF"/>
+                    Color="{StaticResource PageBackgroundColor}"/>
 
                 <SolidColorBrush
                     x:Key="NavigationViewItemBackgroundSelected"
-                    Color="#403829"/>
+                    Color="{StaticResource SidebarSelectedColor}"/>
 
                 <SolidColorBrush
                     x:Key="NavigationViewItemBackgroundPointerOver"
-                    Color="#303030"/>
+                    Color="{StaticResource SidebarHoverColor}"/>
 
                 <SolidColorBrush
                     x:Key="NavigationViewItemBackgroundSelectedPointerOver"
-                    Color="#50452F"/>
+                    Color="{StaticResource SidebarSelectedHoverColor}"/>
 
                 <SolidColorBrush
                     x:Key="NavigationViewSelectionIndicatorForeground"
-                    Color="#C2A36B"/>
+                    Color="{StaticResource SmakGoldColor}"/>
 
             </NavigationView.Resources>
 
             <!-- Smak logo -->
             <NavigationView.PaneHeader>
+
                 <Grid Margin="20,10,20,20">
+
                     <Image
                         Source="ms-appx:///Assets/SmakLogoHighRes.png"
                         Width="130"
                         Height="55"
                         Stretch="Uniform"
                         HorizontalAlignment="Center"/>
+
                 </Grid>
+
             </NavigationView.PaneHeader>
 
             <!-- Navigation menu -->
             <NavigationView.MenuItems>
 
+                <!-- Overview -->
                 <NavigationViewItem
                     Content="Översikt"
-                    Foreground="White"
+                    Foreground="{StaticResource WhiteTextBrush}"
                     Tag="Home">
 
                     <NavigationViewItem.Icon>
                         <SymbolIcon
                             Symbol="Home"
-                            Foreground="#C2A36B"/>
+                            Foreground="{StaticResource SmakGoldBrush}"/>
                     </NavigationViewItem.Icon>
 
                 </NavigationViewItem>
 
+                <!-- Wines -->
                 <NavigationViewItem
                     Content="Viner"
-                    Foreground="White"
+                    Foreground="{StaticResource WhiteTextBrush}"
                     Tag="Wines">
 
                     <NavigationViewItem.Icon>
                         <SymbolIcon
                             Symbol="Library"
-                            Foreground="#C2A36B"/>
+                            Foreground="{StaticResource SmakGoldBrush}"/>
                     </NavigationViewItem.Icon>
 
                 </NavigationViewItem>
 
+                <!-- Add wine -->
                 <NavigationViewItem
                     Content="Lägg till vin"
-                    Foreground="White"
+                    Foreground="{StaticResource WhiteTextBrush}"
                     Tag="WineEditor">
 
                     <NavigationViewItem.Icon>
                         <SymbolIcon
                             Symbol="Add"
-                            Foreground="#C2A36B"/>
+                            Foreground="{StaticResource SmakGoldBrush}"/>
                     </NavigationViewItem.Icon>
 
                 </NavigationViewItem>
@@ -111,7 +118,7 @@
             <Frame
                 x:Name="ContentFrame"
                 RequestedTheme="Light"
-                Background="#FAF6EF"/>
+                Background="{StaticResource PageBackgroundBrush}"/>
 
         </NavigationView>
 
@@ -124,7 +131,7 @@
             IsHitTestVisible="False">
 
             <Image
-                Source="/Assets/SmakPattern.png"
+                Source="ms-appx:///Assets/SmakPattern.png"
                 Width="180"
                 VerticalAlignment="Bottom"
                 HorizontalAlignment="Center"
