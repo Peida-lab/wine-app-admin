@@ -3,11 +3,13 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System;
 using System.Diagnostics;
+using System.Net.Http;
 using WineApp.Application;
 using WineApp.Infrastructure;
 using WineApp.Infrastructure.Data;
 using WineApp.Presentation.Navigation;
 using WineApp.Presentation.Pages;
+using WineApp.Presentation.Services.Api;
 using WineApp.Presentation.ViewModels;
 
 namespace WineApp.Presentation;
@@ -28,6 +30,15 @@ public partial class App : Microsoft.UI.Xaml.Application
 
         // Infrastructure services
         services.AddInfrastructure();
+
+        // API client
+        services.AddSingleton(new HttpClient
+        {
+            BaseAddress = new Uri("https://localhost:7155/"),
+            Timeout = TimeSpan.FromSeconds(30)
+        });
+
+        services.AddSingleton<IWineApiClient, WineApiClient>();
 
         // Navigation
         services.AddSingleton<INavigationService, NavigationService>();
