@@ -1,3 +1,4 @@
+using WineApp.Api.Exceptions;
 using WineApp.Application;
 using WineApp.Infrastructure;
 using WineApp.Infrastructure.Data;
@@ -14,10 +15,17 @@ builder.Services.AddInfrastructure();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
+// Global exception handling
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
 
 // Initialize database and apply pending migrations
 await app.Services.InitializeDatabaseAsync();
+
+// Global exception handling middleware
+app.UseExceptionHandler();
 
 // OpenAPI documentation
 if (app.Environment.IsDevelopment())
