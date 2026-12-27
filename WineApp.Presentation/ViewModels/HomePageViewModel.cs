@@ -1,16 +1,21 @@
-﻿
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net.Http;
 using System.Threading.Tasks;
 using WineApp.Application.Wines;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
+using WineApp.Presentation.Mappers;
+using WineApp.Presentation.Services.Api;
 
 namespace WineApp.Presentation.ViewModels;
 
-public partial class HomePageViewModel(IWineService wineService)
+public partial class HomePageViewModel(
+    IWineApiClient wineApiClient,
+    IWineService wineService)
     : ObservableObject
 {
     [ObservableProperty]
@@ -40,7 +45,11 @@ public partial class HomePageViewModel(IWineService wineService)
 
         try
         {
-            var wines = await wineService.GetAllWinesAsync();
+            var response = await wineApiClient.GetAllWinesAsync();
+
+            var wines = response
+                .Select(wine => wine.ToDomain())
+                .ToList();
 
             // Update dashboard statistics
             TotalWines = wines.Count;
@@ -62,9 +71,26 @@ public partial class HomePageViewModel(IWineService wineService)
                 RecentWines.Add(wine);
             }
         }
-        catch (Exception)
+        catch (HttpRequestException exception)
         {
-            ErrorMessage = "Det gick inte att hämta vinerna.";
+            Debug.WriteLine(exception);
+
+            ErrorMessage =
+                "Det gick inte att hämta viner från servern.";
+        }
+        catch (TaskCanceledException exception)
+        {
+            Debug.WriteLine(exception);
+
+            ErrorMessage =
+                "Servern tog för lång tid på sig att svara.";
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine(exception);
+
+            ErrorMessage =
+                "Det gick inte att hämta vinerna.";
         }
         finally
         {
@@ -81,12 +107,14 @@ public partial class HomePageViewModel(IWineService wineService)
         {
             await wineService.DeleteWineAsync(wineId);
 
-            // Reload both statistics and recent wines
             await LoadWinesAsync();
         }
-        catch (Exception)
+        catch (Exception exception)
         {
-            ErrorMessage = "Det gick inte att ta bort vinet.";
+            Debug.WriteLine(exception);
+
+            ErrorMessage =
+                "Det gick inte att ta bort vinet.";
         }
     }
 }
