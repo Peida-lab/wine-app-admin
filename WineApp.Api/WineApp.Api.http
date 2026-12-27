@@ -1,6 +1,15 @@
-@WineApp.Api_HostAddress = http://localhost:5078
+@WineApp.Api_HostAddress = https://localhost:7155
 
-GET {{WineApp.Api_HostAddress}}/weatherforecast/
+### Get all wines
+GET {{WineApp.Api_HostAddress}}/api/wines
+Accept: application/json
+
+###
+
+@wineId = 00000000-0000-0000-0000-000000000000
+
+### Get wine by ID
+GET {{WineApp.Api_HostAddress}}/api/wines/{{wineId}}
 Accept: application/json
 
 ###
