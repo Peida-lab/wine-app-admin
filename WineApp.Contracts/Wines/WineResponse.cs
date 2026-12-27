@@ -1,4 +1,4 @@
-﻿namespace WineApp.Api.DTOs;
+﻿namespace WineApp.Contracts.Wines;
 
 public sealed class WineResponse
 {

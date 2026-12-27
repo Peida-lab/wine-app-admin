@@ -4,6 +4,7 @@ using Moq;
 using WineApp.Api.Controllers;
 using WineApp.Api.DTOs;
 using WineApp.Application.Wines;
+using WineApp.Contracts.Wines;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
 

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using WineApp.Api.DTOs;
 using WineApp.Application.Wines;
+using WineApp.Contracts.Wines;
 using WineApp.Domain.Wines.Models;
 
 namespace WineApp.Api.Controllers;
