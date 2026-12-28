@@ -333,6 +333,41 @@ public class WinesApiTests
         Assert.Empty(wines);
     }
 
+    [Theory]
+    [InlineData("WineYear", "1799")]
+    [InlineData("WineYear", "9999")]
+    [InlineData("WineYear", "invalid")]
+    [InlineData("WineType", "InvalidType")]
+    [InlineData("AlcoholPercentage", "invalid")]
+    public async Task CreateWine_InvalidFieldValue_ReturnsBadRequest(
+    string fieldName,
+    string fieldValue)
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+
+        using var form = CreateWineForm(
+            omitField: fieldName);
+
+        form.Add(new StringContent(fieldValue), fieldName);
+
+        // Act
+        using var response = await client.PostAsync(
+            "/api/wines",
+            form);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var wines = await client.GetFromJsonAsync<List<WineResponse>>(
+            "/api/wines");
+
+        Assert.NotNull(wines);
+        Assert.Empty(wines);
+    }
+
     // TEST HELPERS
 
     private static HttpClient CreateClient(WineAppFactory factory)
