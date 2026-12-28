@@ -1,19 +1,24 @@
-﻿
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using System.Net.Http;
 using System.Threading.Tasks;
 using WineApp.Application.Wines;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
+using WineApp.Presentation.Mappers;
+using WineApp.Presentation.Services.Api;
 
 namespace WineApp.Presentation.ViewModels;
 
-public partial class WinesPageViewModel(IWineService wineService)
+public partial class WinesPageViewModel(
+    IWineApiClient wineApiClient,
+    IWineService wineService)
     : ObservableObject
 {
     private List<Wine> _allWines = [];
@@ -26,30 +31,33 @@ public partial class WinesPageViewModel(IWineService wineService)
     public ObservableCollection<Wine> Wines { get; } = [];
 
     public IReadOnlyList<string> WineTypeFilters { get; } =
-    [
-        "Alla vintyper",
-        "Rött vin",
-        "Vitt vin",
-        "Rosévin",
-        "Mousserande",
-        "Dessertvin",
-        "Övrigt"
-    ];
+        new string[]
+        {
+            "Alla vintyper",
+            "Rött vin",
+            "Vitt vin",
+            "Rosévin",
+            "Mousserande",
+            "Dessertvin",
+            "Övrigt"
+        };
 
     public IReadOnlyList<string> FineWineFilters { get; } =
-    [
-        "Alla viner",
-        "Fine Wines",
-        "Husviner"
-    ];
+        new string[]
+        {
+            "Alla viner",
+            "Fine Wines",
+            "Husviner"
+        };
 
     public IReadOnlyList<string> SortOptions { get; } =
-    [
-        "Namn A–Ö",
-        "Namn Ö–A",
-        "Nyaste årgång först",
-        "Äldsta årgång först"
-    ];
+        new string[]
+        {
+            "Namn A–Ö",
+            "Namn Ö–A",
+            "Nyaste årgång först",
+            "Äldsta årgång först"
+        };
 
     private static readonly WineType?[] WineTypeValues =
     [
@@ -87,6 +95,7 @@ public partial class WinesPageViewModel(IWineService wineService)
     public partial string EmptyStateMessage { get; set; } =
         string.Empty;
 
+    // Load wines from the Web API
     public async Task LoadWinesAsync()
     {
         IsLoading = true;
@@ -94,18 +103,40 @@ public partial class WinesPageViewModel(IWineService wineService)
 
         try
         {
-            _allWines = await wineService.GetAllWinesAsync();
+            var response = await wineApiClient.GetAllWinesAsync();
+
+            _allWines = response
+                .Select(wine => wine.ToDomain())
+                .ToList();
 
             FilterWines();
         }
-        catch (Exception)
+        catch (HttpRequestException exception)
         {
-            ErrorMessage = "Det gick inte att hämta vinerna.";
+            Debug.WriteLine(exception);
 
-            _allWines = [];
-            Wines.Clear();
-            ResultSummary = string.Empty;
-            EmptyStateMessage = string.Empty;
+            ErrorMessage =
+                "Det gick inte att hämta viner från servern.";
+
+            ClearWineList();
+        }
+        catch (TaskCanceledException exception)
+        {
+            Debug.WriteLine(exception);
+
+            ErrorMessage =
+                "Servern tog för lång tid på sig att svara.";
+
+            ClearWineList();
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine(exception);
+
+            ErrorMessage =
+                "Det gick inte att hämta vinerna.";
+
+            ClearWineList();
         }
         finally
         {
@@ -113,6 +144,16 @@ public partial class WinesPageViewModel(IWineService wineService)
         }
     }
 
+    // Clear wine list and result information
+    private void ClearWineList()
+    {
+        _allWines = [];
+        Wines.Clear();
+        ResultSummary = string.Empty;
+        EmptyStateMessage = string.Empty;
+    }
+
+    // Delete a wine and refresh the list
     public async Task DeleteWineAsync(Guid wineId)
     {
         ErrorMessage = null;
@@ -123,8 +164,10 @@ public partial class WinesPageViewModel(IWineService wineService)
 
             await LoadWinesAsync();
         }
-        catch (Exception)
+        catch (Exception exception)
         {
+            Debug.WriteLine(exception);
+
             ErrorMessage = "Det gick inte att ta bort vinet.";
         }
     }
