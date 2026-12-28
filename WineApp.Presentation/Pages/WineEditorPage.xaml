@@ -621,6 +621,62 @@
 
         </Grid>
 
+        <!--  Load error overlay  -->
+        <Grid Background="#99000000" Visibility="{x:Bind ViewModel.HasLoadError, Mode=OneWay}">
+
+            <Border
+                MaxWidth="420"
+                Margin="24"
+                Padding="36,30"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="#FF252320"
+                BorderBrush="{StaticResource SmakGoldBrush}"
+                BorderThickness="1"
+                CornerRadius="16">
+
+                <StackPanel HorizontalAlignment="Center" Spacing="18">
+
+                    <!--  Error icon  -->
+                    <FontIcon
+                        HorizontalAlignment="Center"
+                        FontSize="38"
+                        Foreground="{StaticResource SmakGoldBrush}"
+                        Glyph="&#xE7BA;" />
+
+                    <!--  Error heading  -->
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource SmakGoldBrush}"
+                        Text="Kunde inte hämta vinet"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+
+                    <!--  Error description  -->
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="15"
+                        Foreground="#FFF2EFE9"
+                        Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+
+                    <!--  Retry button  -->
+                    <Button
+                        Margin="0,6,0,0"
+                        HorizontalAlignment="Center"
+                        Click="RetryLoad_Click"
+                        Content="Försök igen"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+
+                </StackPanel>
+
+            </Border>
+
+        </Grid>
+
     </Grid>
 
 </Page>

@@ -24,6 +24,7 @@ public partial class WineEditorViewModel(
     private readonly IWineApiClient _wineApiClient = wineApiClient;
 
     private Wine? _editingWine;
+
     private bool _validationEnabled;
     private CancellationTokenSource? _statusCancellation;
 
@@ -104,12 +105,16 @@ public partial class WineEditorViewModel(
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEditorEnabled))]
+    [NotifyPropertyChangedFor(nameof(CanRemoveSavedImage))]
     public partial bool IsBusy { get; set; }
 
     [ObservableProperty]
     public partial string LoadingMessage { get; set; } = string.Empty;
 
-    public bool IsEditorEnabled => !IsBusy;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEditorEnabled))]
+    [NotifyPropertyChangedFor(nameof(CanRemoveSavedImage))]
+    public partial bool HasLoadError { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PageTitle))]
@@ -119,6 +124,7 @@ public partial class WineEditorViewModel(
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanRemoveSavedImage))]
+    [NotifyPropertyChangedFor(nameof(IsEditorEnabled))]
     public partial bool IsRemovingImage { get; set; }
 
     // Image information
@@ -136,6 +142,11 @@ public partial class WineEditorViewModel(
 
     // Computed properties
 
+    public bool IsEditorEnabled =>
+        !IsBusy &&
+        !IsRemovingImage &&
+        !HasLoadError;
+
     public string PageTitle =>
         IsEditMode ? "Redigera vin" : "Lägg till vin";
 
@@ -146,10 +157,10 @@ public partial class WineEditorViewModel(
         SelectedWineType == WineType.Other;
 
     public bool CanRemoveSavedImage =>
+        IsEditorEnabled &&
         IsEditMode &&
         _editingWine is not null &&
-        !string.IsNullOrWhiteSpace(CurrentImageReference) &&
-        !IsRemovingImage;
+        !string.IsNullOrWhiteSpace(CurrentImageReference);
 
     public IReadOnlyList<WineType> WineTypes { get; } =
         Enum.GetValues<WineType>();
@@ -196,6 +207,14 @@ public partial class WineEditorViewModel(
         ClearStatusMessages();
 
         ErrorMessage = message;
+    }
+
+    private void ShowLoadError(string message)
+    {
+        _editingWine = null;
+        HasLoadError = true;
+
+        ShowErrorMessage(message);
     }
 
     private async Task HideSuccessMessageAsync(
@@ -442,6 +461,9 @@ public partial class WineEditorViewModel(
 
     public void SetSelectedImage(string filePath)
     {
+        if (!IsEditorEnabled)
+            return;
+
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
         ClearStatusMessages();
@@ -450,13 +472,14 @@ public partial class WineEditorViewModel(
         SelectedImageName = Path.GetFileName(filePath);
     }
 
-    // Load wine from the Web API
-
     // Load wine and manage editor state
+
     public async Task LoadWineAsync(Guid? wineId)
     {
         if (IsBusy)
             return;
+
+        HasLoadError = false;
 
         StartLoading("Hämtar vin...");
 
@@ -470,6 +493,8 @@ public partial class WineEditorViewModel(
         }
     }
 
+    // Load wine from the Web API
+
     private async Task LoadWineCoreAsync(Guid? wineId)
     {
         _editingWine = null;
@@ -482,8 +507,15 @@ public partial class WineEditorViewModel(
         if (!wineId.HasValue)
             return;
 
+        if (wineId.Value == Guid.Empty)
+        {
+            ShowLoadError("Ogiltigt vin-ID.");
+            return;
+        }
+
         try
         {
+
             var response = await _wineApiClient
                 .GetWineByIdAsync(wineId.Value);
 
@@ -491,7 +523,7 @@ public partial class WineEditorViewModel(
 
             if (wine is null)
             {
-                ShowErrorMessage("Vinet kunde inte hittas.");
+                ShowLoadError("Vinet kunde inte hittas.");
                 return;
             }
 
@@ -525,17 +557,18 @@ public partial class WineEditorViewModel(
         }
         catch (HttpRequestException)
         {
-            ShowErrorMessage(
+            ShowLoadError(
                 "Det gick inte att hämta vinet från servern.");
         }
         catch (OperationCanceledException)
         {
-            ShowErrorMessage(
+            ShowLoadError(
                 "Servern tog för lång tid på sig att svara.");
         }
         catch (Exception)
         {
-            ShowErrorMessage("Det gick inte att hämta vinet.");
+            ShowLoadError(
+                "Det gick inte att hämta vinet.");
         }
     }
 
@@ -553,6 +586,7 @@ public partial class WineEditorViewModel(
         IsRemovingImage = true;
 
         ClearStatusMessages();
+        StartLoading("Tar bort bild...");
 
         try
         {
@@ -594,15 +628,16 @@ public partial class WineEditorViewModel(
         finally
         {
             IsRemovingImage = false;
+            StopLoading();
         }
     }
 
-    // Save wine through the Web API
+    // Save wine and manage editor state
 
     [RelayCommand]
     private async Task SaveWineAsync()
     {
-        if (IsBusy || IsRemovingImage)
+        if (!IsEditorEnabled)
             return;
 
         StartLoading(
@@ -620,9 +655,10 @@ public partial class WineEditorViewModel(
         }
     }
 
+    // Create or update wine through the Web API
+
     private async Task SaveWineCoreAsync()
     {
-
         ClearStatusMessages();
 
         if (IsEditMode && _editingWine is null)
@@ -650,7 +686,6 @@ public partial class WineEditorViewModel(
                     ? null
                     : Path.GetFileName(SelectedImagePath);
 
-            // Create or update wine through the API
             var request = new SaveWineRequest
             {
                 WineId = IsEditMode ? _editingWine!.WineId : null,
@@ -660,9 +695,11 @@ public partial class WineEditorViewModel(
                 WineCountry = WineCountry,
                 WineRegion = WineRegion,
                 WineType = SelectedWineType,
+
                 CustomWineType = IsCustomWineTypeVisible
-                ? CustomWineType
-                : null,
+                    ? CustomWineType
+                    : null,
+
                 WineGrape = WineGrape,
                 WineYear = year,
                 AlcoholPercentage = percentage,
