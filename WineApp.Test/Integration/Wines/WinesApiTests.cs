@@ -155,6 +155,70 @@ public class WinesApiTests
         Assert.True(wine.IsFineWine);
     }
 
+    // PUT
+
+    [Fact]
+    public async Task UpdateWine_ExistingWine_UpdatesWineInDatabase()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+        using var form = CreateWineForm();
+
+        using var createResponse = await client.PostAsync(
+            "/api/wines",
+            form);
+
+        Assert.Equal(
+            HttpStatusCode.Created,
+            createResponse.StatusCode);
+
+        var wines = await client.GetFromJsonAsync<List<WineResponse>>(
+            "/api/wines");
+
+        Assert.NotNull(wines);
+
+        var createdWine = Assert.Single(wines);
+
+        using var updateForm = CreateWineForm("Updated Barolo");
+
+        // Act
+        using var response = await client.PutAsync(
+            $"/api/wines/{createdWine.WineId}",
+            updateForm);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var updatedWine = await client.GetFromJsonAsync<WineResponse>(
+            $"/api/wines/{createdWine.WineId}");
+
+        Assert.NotNull(updatedWine);
+        Assert.Equal(createdWine.WineId, updatedWine.WineId);
+        Assert.Equal("Updated Barolo", updatedWine.WineName);
+    }
+
+    [Fact]
+    public async Task UpdateWine_NonExistingWine_ReturnsNotFound()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+        using var form = CreateWineForm();
+
+        var id = Guid.NewGuid();
+
+        // Act
+        using var response = await client.PutAsync(
+            $"/api/wines/{id}",
+            form);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
     // TEST HELPERS
 
     private static HttpClient CreateClient(WineAppFactory factory)
@@ -166,12 +230,12 @@ public class WinesApiTests
             });
     }
 
-    private static MultipartFormDataContent CreateWineForm()
+    private static MultipartFormDataContent CreateWineForm(
+        string wineName = "Barolo")
     {
         var form = new MultipartFormDataContent();
 
-        form.Add(new StringContent("Barolo"), "WineName");
-
+        form.Add(new StringContent(wineName), "WineName");
         form.Add(
             new StringContent("A full-bodied Italian red wine."),
             "WineDescription");
