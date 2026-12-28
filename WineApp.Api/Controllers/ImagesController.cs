@@ -1,17 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using WineApp.Infrastructure.Configuration;
 
 namespace WineApp.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ImagesController : ControllerBase
+public class ImagesController(WineStoragePaths storagePaths)
+    : ControllerBase
 {
-    private readonly string _imagesFolder = Path.Combine(
-        Environment.GetFolderPath(
-            Environment.SpecialFolder.LocalApplicationData),
-        "WineApp",
-        "images");
-
     // GET: api/images/{fileName}
     [HttpGet("{fileName}")]
     public IActionResult GetImage(string fileName)
@@ -40,7 +36,9 @@ public class ImagesController : ControllerBase
             });
         }
 
-        string filePath = Path.Combine(_imagesFolder, fileName);
+        string filePath = Path.Combine(
+            storagePaths.ImagesFolder,
+            fileName);
 
         if (!System.IO.File.Exists(filePath))
         {
