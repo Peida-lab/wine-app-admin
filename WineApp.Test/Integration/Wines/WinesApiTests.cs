@@ -339,6 +339,10 @@ public class WinesApiTests
     [InlineData("WineYear", "invalid")]
     [InlineData("WineType", "InvalidType")]
     [InlineData("AlcoholPercentage", "invalid")]
+    [InlineData("AlcoholPercentage", "2.99")]
+    [InlineData("AlcoholPercentage", "25.01")]
+    [InlineData("AlcoholPercentage", "-1")]
+    [InlineData("WineName", "   ")]
     public async Task CreateWine_InvalidFieldValue_ReturnsBadRequest(
     string fieldName,
     string fieldValue)
@@ -366,6 +370,47 @@ public class WinesApiTests
 
         Assert.NotNull(wines);
         Assert.Empty(wines);
+    }
+
+    [Theory]
+    [InlineData("3", 3)]
+    [InlineData("25", 25)]
+    [InlineData("14,5", 14.5)]
+    [InlineData("14.5", 14.5)]
+    public async Task CreateWine_ValidAlcoholPercentage_SavesWine(
+    string input,
+    double expectedPercentage)
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+
+        using var form = CreateWineForm(
+            omitField: "AlcoholPercentage");
+
+        form.Add(
+            new StringContent(input),
+            "AlcoholPercentage");
+
+        // Act
+        using var response = await client.PostAsync(
+            "/api/wines",
+            form);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var wines = await client.GetFromJsonAsync<List<WineResponse>>(
+            "/api/wines");
+
+        Assert.NotNull(wines);
+
+        var wine = Assert.Single(wines);
+
+        Assert.Equal(
+            (decimal)expectedPercentage,
+            wine.AlcoholPercentage);
     }
 
     // TEST HELPERS
