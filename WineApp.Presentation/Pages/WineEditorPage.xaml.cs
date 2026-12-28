@@ -27,6 +27,7 @@ public sealed partial class WineEditorPage : Page
         Loaded += WineEditorPage_Loaded;
     }
 
+    // Load wine when the page opens
     private async void WineEditorPage_Loaded(
         object sender,
         RoutedEventArgs e)
@@ -34,12 +35,22 @@ public sealed partial class WineEditorPage : Page
         await ViewModel.LoadWineAsync(WineId);
     }
 
-    // Select a new image
+    // Retry loading the selected wine
+    private async void RetryLoad_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        await ViewModel.LoadWineAsync(WineId);
+    }
 
+    // Select a new image
     private async void ChooseImage_Click(
         object sender,
         RoutedEventArgs e)
     {
+        if (!ViewModel.IsEditorEnabled)
+            return;
+
         try
         {
             var picker = new FileOpenPicker(
@@ -68,7 +79,6 @@ public sealed partial class WineEditorPage : Page
     }
 
     // Confirm image removal
-
     private async void RemoveImage_Click(
         object sender,
         RoutedEventArgs e)

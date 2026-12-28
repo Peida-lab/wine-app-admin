@@ -181,23 +181,35 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+            <!--  Loading state  -->
+            <StackPanel
+                Grid.ColumnSpan="2"
+                HorizontalAlignment="Center"
+                Orientation="Horizontal"
+                Spacing="12"
+                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}">
 
-                <StackPanel Orientation="Horizontal" Spacing="10">
+                <ProgressRing
+                    Width="28"
+                    Height="28"
+                    Foreground="{StaticResource SmakGoldBrush}"
+                    IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
 
-                    <ProgressRing
-                        Width="20"
-                        Height="20"
-                        Foreground="{StaticResource SmakGoldBrush}"
-                        IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                        Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Style="{StaticResource SecondaryTextStyle}"
+                    Text="Hämtar viner..." />
 
-                    <TextBlock
-                        VerticalAlignment="Center"
-                        Style="{StaticResource BodyTextStyle}"
-                        Text="{x:Bind ViewModel.ResultSummary, Mode=OneWay}" />
+            </StackPanel>
 
-                </StackPanel>
+            <!--  Results  -->
+            <StackPanel
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Spacing="6"
+                Visibility="{x:Bind ViewModel.HasLoadedData, Mode=OneWay}">
+
+                <TextBlock Style="{StaticResource BodyTextStyle}" Text="{x:Bind ViewModel.ResultSummary, Mode=OneWay}" />
 
                 <TextBlock
                     Foreground="{StaticResource ErrorBrush}"
@@ -206,17 +218,41 @@
 
             </StackPanel>
 
+            <!--  Reset filters  -->
             <Button
                 Grid.Column="1"
                 VerticalAlignment="Center"
                 Command="{x:Bind ViewModel.ResetFiltersCommand}"
                 Content="Rensa filter"
-                Style="{StaticResource SecondaryButtonStyle}" />
+                Style="{StaticResource SecondaryButtonStyle}"
+                Visibility="{x:Bind ViewModel.HasLoadedData, Mode=OneWay}" />
+
+            <!--  Server error  -->
+            <StackPanel
+                Grid.ColumnSpan="2"
+                Margin="0,20,0,20"
+                HorizontalAlignment="Center"
+                Spacing="15"
+                Visibility="{x:Bind ViewModel.HasError, Mode=OneWay}">
+
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    Foreground="{StaticResource ErrorBrush}"
+                    Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+
+                <Button
+                    HorizontalAlignment="Center"
+                    Command="{x:Bind ViewModel.LoadWinesCommand}"
+                    Content="Försök igen"
+                    Style="{StaticResource PrimaryButtonStyle}" />
+
+            </StackPanel>
 
         </Grid>
-
         <!--  Wine list  -->
-        <Grid Grid.Row="3">
+        <Grid Grid.Row="3" Visibility="{x:Bind ViewModel.HasLoadedData, Mode=OneWay}">
 
             <!--  Empty state  -->
             <TextBlock

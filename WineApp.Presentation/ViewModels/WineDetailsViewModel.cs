@@ -1,12 +1,13 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http;
 using System.Threading.Tasks;
+using WineApp.ApiClient;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Presentation.Mappers;
-using WineApp.ApiClient;
 
 namespace WineApp.Presentation.ViewModels;
 
@@ -14,6 +15,8 @@ public partial class WineDetailsViewModel(
     IWineApiClient wineApiClient)
     : ObservableObject
 {
+    private Guid? _wineId;
+
     [ObservableProperty]
     public partial string WineName { get; set; } = string.Empty;
 
@@ -60,18 +63,31 @@ public partial class WineDetailsViewModel(
     public partial bool IsWineLoaded { get; set; }
 
     [ObservableProperty]
+    public partial bool HasError { get; set; }
+
+    [ObservableProperty]
+    public partial bool CanRetry { get; set; }
+
+    [ObservableProperty]
     public partial string ErrorMessage { get; set; } = string.Empty;
 
     // Load wine details from the Web API
     public async Task LoadWineAsync(Guid? wineId)
     {
+        if (IsLoading)
+            return;
+
+        _wineId = wineId;
+
         IsWineLoaded = false;
+        HasError = false;
+        CanRetry = false;
         ErrorMessage = string.Empty;
         ImageReference = null;
 
         if (!wineId.HasValue || wineId.Value == Guid.Empty)
         {
-            ErrorMessage = "Inget vin har valts.";
+            ShowError("Inget vin har valts.", false);
             return;
         }
 
@@ -79,12 +95,13 @@ public partial class WineDetailsViewModel(
 
         try
         {
+
             var response = await wineApiClient
                 .GetWineByIdAsync(wineId.Value);
 
             if (response is null)
             {
-                ErrorMessage = "Vinet kunde inte hittas.";
+                ShowError("Vinet kunde inte hittas.", false);
                 return;
             }
 
@@ -143,26 +160,48 @@ public partial class WineDetailsViewModel(
         {
             Debug.WriteLine(exception);
 
-            ErrorMessage =
-                "Det gick inte att hämta vinets information från servern.";
+            ShowError(
+                "Det gick inte att hämta vinets information från servern.",
+                true);
         }
-        catch (TaskCanceledException exception)
+        catch (OperationCanceledException exception)
         {
             Debug.WriteLine(exception);
 
-            ErrorMessage =
-                "Servern tog för lång tid på sig att svara.";
+            ShowError(
+                "Servern tog för lång tid på sig att svara.",
+                true);
         }
         catch (Exception exception)
         {
             Debug.WriteLine(exception);
 
-            ErrorMessage =
-                "Det gick inte att hämta vinets information.";
+            ShowError(
+                "Det gick inte att hämta vinets information.",
+                true);
         }
         finally
         {
             IsLoading = false;
         }
+    }
+
+    // Retry loading the selected wine
+    [RelayCommand]
+    private async Task RetryAsync()
+    {
+        if (IsLoading || !CanRetry)
+            return;
+
+        await LoadWineAsync(_wineId);
+    }
+
+    // Display error message
+    private void ShowError(string message, bool canRetry)
+    {
+        IsWineLoaded = false;
+        HasError = true;
+        CanRetry = canRetry;
+        ErrorMessage = message;
     }
 }

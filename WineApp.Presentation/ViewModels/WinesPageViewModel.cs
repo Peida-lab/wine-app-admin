@@ -8,10 +8,10 @@ using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
+using WineApp.ApiClient;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
 using WineApp.Presentation.Mappers;
-using WineApp.ApiClient;
 
 namespace WineApp.Presentation.ViewModels;
 
@@ -84,6 +84,12 @@ public partial class WinesPageViewModel(
     public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
+    public partial bool HasError { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasLoadedData { get; set; }
+
+    [ObservableProperty]
     public partial string? ErrorMessage { get; set; }
 
     [ObservableProperty]
@@ -94,10 +100,19 @@ public partial class WinesPageViewModel(
         string.Empty;
 
     // Load wines from the Web API
+    // Load wines from the Web API
+    [RelayCommand]
     public async Task LoadWinesAsync()
     {
+        if (IsLoading)
+            return;
+
         IsLoading = true;
+        HasError = false;
+        HasLoadedData = false;
         ErrorMessage = null;
+
+        ClearWineList();
 
         try
         {
@@ -107,39 +122,45 @@ public partial class WinesPageViewModel(
                 .Select(wine => wine.ToDomain())
                 .ToList();
 
+            HasLoadedData = true;
+
             FilterWines();
         }
         catch (HttpRequestException exception)
         {
             Debug.WriteLine(exception);
 
-            ErrorMessage =
-                "Det gick inte att hämta viner från servern.";
-
-            ClearWineList();
+            ShowError(
+                "Det gick inte att hämta viner från servern.");
         }
-        catch (TaskCanceledException exception)
+        catch (OperationCanceledException exception)
         {
             Debug.WriteLine(exception);
 
-            ErrorMessage =
-                "Servern tog för lång tid på sig att svara.";
-
-            ClearWineList();
+            ShowError(
+                "Servern tog för lång tid på sig att svara.");
         }
         catch (Exception exception)
         {
             Debug.WriteLine(exception);
 
-            ErrorMessage =
-                "Det gick inte att hämta vinerna.";
-
-            ClearWineList();
+            ShowError(
+                "Det gick inte att hämta vinerna.");
         }
         finally
         {
             IsLoading = false;
         }
+    }
+
+    // Display loading error
+    private void ShowError(string message)
+    {
+        ClearWineList();
+
+        HasLoadedData = false;
+        HasError = true;
+        ErrorMessage = message;
     }
 
     // Clear wine list and result information
@@ -222,6 +243,9 @@ public partial class WinesPageViewModel(
 
     private void FilterWines()
     {
+        if (!HasLoadedData)
+            return;
+
         string search = (SearchText ?? string.Empty).Trim();
 
         WineType? selectedType =

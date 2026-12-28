@@ -19,8 +19,45 @@
 
             </StackPanel>
 
+            <!--  Loading state  -->
+            <StackPanel
+                Margin="0,40,0,20"
+                HorizontalAlignment="Center"
+                Spacing="12"
+                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}">
+
+                <ProgressRing
+                    Width="40"
+                    Height="40"
+                    HorizontalAlignment="Center"
+                    Foreground="{StaticResource SmakGoldBrush}"
+                    IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource SecondaryTextStyle}"
+                    Text="Hämtar viner..." />
+
+            </StackPanel>
+
+            <!--  Error message  -->
+            <TextBlock
+                HorizontalAlignment="Center"
+                Foreground="{StaticResource ErrorBrush}"
+                Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+
+            <!--  Retry button  -->
+            <Button
+                HorizontalAlignment="Center"
+                Command="{x:Bind ViewModel.LoadWinesCommand}"
+                Content="Försök igen"
+                Style="{StaticResource PrimaryButtonStyle}"
+                Visibility="{x:Bind ViewModel.HasError, Mode=OneWay}" />
+
             <!--  Dashboard statistics  -->
-            <Grid ColumnSpacing="12">
+            <Grid ColumnSpacing="12" Visibility="{x:Bind ViewModel.HasLoadedData, Mode=OneWay}">
 
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -103,23 +140,8 @@
 
             </Grid>
 
-            <!--  Loading indicator  -->
-            <ProgressRing
-                Width="32"
-                Height="32"
-                HorizontalAlignment="Left"
-                Foreground="{StaticResource SmakGoldBrush}"
-                IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
-
-            <!--  Error message  -->
-            <TextBlock
-                Foreground="{StaticResource ErrorBrush}"
-                Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                TextWrapping="Wrap" />
-
             <!--  Recent wines  -->
-            <StackPanel Spacing="12">
+            <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.HasLoadedData, Mode=OneWay}">
 
                 <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Senast registrerade viner" />
 
@@ -149,7 +171,7 @@
                                     <!--  Wine image  -->
                                     <Border Grid.Column="0" Style="{StaticResource WineImageBorderStyle}">
 
-                                        <controls:WineImage ImageReference="{x:Bind ImageReference, Mode=OneWay}" />
+                                        <controls:WineImage ImageReference="{x:Bind ImageReference}" />
 
                                     </Border>
 
@@ -177,7 +199,7 @@
                                             <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind WineGrape.Value}" />
 
                                             <!--  Fine Wine badge  -->
-                                            <Border Style="{StaticResource FineWineBadgeStyle}" Visibility="{x:Bind pages:WinesPage.GetFineWineVisibility(IsFineWine), Mode=OneWay}">
+                                            <Border Style="{StaticResource FineWineBadgeStyle}" Visibility="{x:Bind pages:WinesPage.GetFineWineVisibility(IsFineWine)}">
 
                                                 <TextBlock Style="{StaticResource FineWineBadgeTextStyle}" Text="Fine Wine" />
 
@@ -217,7 +239,7 @@
 
                                             <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Vintyp" />
 
-                                            <TextBlock Style="{StaticResource BodyTextStyle}" Text="{x:Bind pages:WinesPage.GetWineTypeDisplay(WineType, CustomWineType), Mode=OneWay}" />
+                                            <TextBlock Style="{StaticResource BodyTextStyle}" Text="{x:Bind pages:WinesPage.GetWineTypeDisplay(WineType, CustomWineType)}" />
 
                                         </StackPanel>
 

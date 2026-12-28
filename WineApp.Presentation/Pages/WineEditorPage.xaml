@@ -85,505 +85,598 @@
 
     </Page.Resources>
 
-    <ScrollViewer
-        HorizontalScrollBarVisibility="Disabled"
-        HorizontalScrollMode="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <Grid>
 
-        <StackPanel Margin="30" Spacing="20">
+        <ScrollViewer
+            HorizontalScrollBarVisibility="Disabled"
+            HorizontalScrollMode="Disabled"
+            IsEnabled="{x:Bind ViewModel.IsEditorEnabled, Mode=OneWay}"
+            VerticalScrollBarVisibility="Auto">
 
-            <!--  Page header  -->
+            <StackPanel Margin="30" Spacing="20">
 
-            <StackPanel Spacing="6">
+                <!--  Page header  -->
 
-                <TextBlock Style="{StaticResource PageTitleStyle}" Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}" />
+                <StackPanel Spacing="6">
 
-                <TextBlock Style="{StaticResource PageSubtitleStyle}" Text="Hantera vinets information." />
+                    <TextBlock Style="{StaticResource PageTitleStyle}" Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}" />
 
-                <TextBlock
-                    Margin="0,4,0,0"
-                    FontSize="13"
-                    Foreground="{StaticResource SecondaryTextBrush}"
-                    Text="* Obligatoriska fält" />
+                    <TextBlock Style="{StaticResource PageSubtitleStyle}" Text="Hantera vinets information." />
+
+                    <TextBlock
+                        Margin="0,4,0,0"
+                        FontSize="13"
+                        Foreground="{StaticResource SecondaryTextBrush}"
+                        Text="* Obligatoriska fält" />
+
+                </StackPanel>
+
+                <!--  Main layout  -->
+
+                <Grid ColumnSpacing="20" RowSpacing="20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!--  Left column  -->
+
+                    <StackPanel
+                        x:Name="FormPanel"
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Spacing="18">
+
+                        <!--  Basic information  -->
+
+                        <Border Style="{StaticResource EditorCardStyle}">
+
+                            <StackPanel Spacing="16">
+
+                                <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Grunduppgifter" />
+
+                                <Grid ColumnSpacing="16">
+
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!--  Wine name  -->
+
+                                    <StackPanel Grid.Column="0">
+
+                                        <TextBox
+                                            Header="Vinets namn *"
+                                            PlaceholderText="Ange vinets namn"
+                                            Text="{x:Bind ViewModel.WineName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <TextBlock
+                                            Style="{StaticResource FieldErrorStyle}"
+                                            Text="{x:Bind ViewModel.WineNameError, Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.WineNameError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
+
+                                    </StackPanel>
+
+                                    <!--  Producer  -->
+
+                                    <StackPanel Grid.Column="1">
+
+                                        <TextBox
+                                            Header="Producent *"
+                                            PlaceholderText="Ange producent"
+                                            Text="{x:Bind ViewModel.WineProducer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <TextBlock
+                                            Style="{StaticResource FieldErrorStyle}"
+                                            Text="{x:Bind ViewModel.WineProducerError, Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.WineProducerError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
+
+                                    </StackPanel>
+
+                                </Grid>
+
+                                <!--  Description  -->
+
+                                <StackPanel>
+
+                                    <TextBox
+                                        Height="100"
+                                        AcceptsReturn="True"
+                                        Header="Beskrivning *"
+                                        PlaceholderText="Beskriv vinets smak, doft och karaktär..."
+                                        Text="{x:Bind ViewModel.WineDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        TextWrapping="Wrap" />
+
+                                    <TextBlock
+                                        Style="{StaticResource FieldErrorStyle}"
+                                        Text="{x:Bind ViewModel.WineDescriptionError, Mode=OneWay}"
+                                        Visibility="{x:Bind ViewModel.WineDescriptionError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
+
+                                </StackPanel>
+
+                            </StackPanel>
+
+                        </Border>
+
+                        <!--  Origin  -->
+
+                        <Border Style="{StaticResource EditorCardStyle}">
+
+                            <StackPanel Spacing="16">
+
+                                <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Ursprung" />
+
+                                <Grid ColumnSpacing="16">
+
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!--  Country  -->
+
+                                    <StackPanel Grid.Column="0">
+
+                                        <TextBox
+                                            Header="Land *"
+                                            PlaceholderText="Exempelvis Frankrike"
+                                            Text="{x:Bind ViewModel.WineCountry, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <TextBlock
+                                            Style="{StaticResource FieldErrorStyle}"
+                                            Text="{x:Bind ViewModel.WineCountryError, Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.WineCountryError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
+
+                                    </StackPanel>
+
+                                    <!--  Region  -->
+
+                                    <TextBox
+                                        Grid.Column="1"
+                                        VerticalAlignment="Top"
+                                        Header="Region"
+                                        PlaceholderText="Exempelvis Bordeaux"
+                                        Text="{x:Bind ViewModel.WineRegion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                </Grid>
+
+                            </StackPanel>
+
+                        </Border>
+
+                        <!--  Wine information  -->
+
+                        <Border Style="{StaticResource EditorCardStyle}">
+
+                            <StackPanel Spacing="16">
+
+                                <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Vininformation" />
+
+                                <Grid ColumnSpacing="16">
+
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!--  Wine type  -->
+
+                                    <controls:NoWheelComboBox
+                                        Grid.Column="0"
+                                        MinHeight="36"
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Top"
+                                        CornerRadius="8"
+                                        Header="Vintyp *"
+                                        ItemsSource="{x:Bind ViewModel.WineTypes}"
+                                        SelectedItem="{x:Bind ViewModel.SelectedWineType, Mode=TwoWay}">
+
+                                        <controls:NoWheelComboBox.ItemTemplate>
+
+                                            <DataTemplate>
+
+                                                <TextBlock Text="{Binding Converter={StaticResource WineTypeDisplayConverter}}" />
+
+                                            </DataTemplate>
+
+                                        </controls:NoWheelComboBox.ItemTemplate>
+
+                                    </controls:NoWheelComboBox>
+
+                                    <!--  Grape  -->
+
+                                    <StackPanel Grid.Column="1">
+
+                                        <TextBox
+                                            Header="Druva *"
+                                            PlaceholderText="Exempelvis Merlot"
+                                            Text="{x:Bind ViewModel.WineGrape, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <TextBlock
+                                            Style="{StaticResource FieldErrorStyle}"
+                                            Text="{x:Bind ViewModel.WineGrapeError, Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.WineGrapeError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
+
+                                    </StackPanel>
+
+                                </Grid>
+
+                                <!--  Custom wine type  -->
+
+                                <StackPanel Visibility="{x:Bind ViewModel.IsCustomWineTypeVisible, Mode=OneWay}">
+
+                                    <TextBox
+                                        Header="Annan vintyp *"
+                                        PlaceholderText="Ange annan vintyp"
+                                        Text="{x:Bind ViewModel.CustomWineType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                    <TextBlock
+                                        Style="{StaticResource FieldErrorStyle}"
+                                        Text="{x:Bind ViewModel.CustomWineTypeError, Mode=OneWay}"
+                                        Visibility="{x:Bind ViewModel.CustomWineTypeError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
+
+                                </StackPanel>
+
+                                <!--  Vintage and alcohol percentage  -->
+
+                                <Grid ColumnSpacing="16">
+
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!--  Vintage  -->
+
+                                    <StackPanel Grid.Column="0">
+
+                                        <TextBox
+                                            Header="Årgång *"
+                                            InputScope="Number"
+                                            MaxLength="4"
+                                            PlaceholderText="Exempelvis 2020"
+                                            Text="{x:Bind ViewModel.WineYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <TextBlock
+                                            Style="{StaticResource FieldErrorStyle}"
+                                            Text="{x:Bind ViewModel.WineYearError, Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.WineYearError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
+
+                                    </StackPanel>
+
+                                    <!--  Alcohol percentage  -->
+
+                                    <StackPanel Grid.Column="1">
+
+                                        <TextBox
+                                            Header="Alkoholhalt (%) *"
+                                            InputScope="Number"
+                                            PlaceholderText="Exempelvis 13,5"
+                                            Text="{x:Bind ViewModel.AlcoholPercentage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                        <TextBlock
+                                            Style="{StaticResource FieldErrorStyle}"
+                                            Text="{x:Bind ViewModel.AlcoholPercentageError, Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.AlcoholPercentageError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
+
+                                    </StackPanel>
+
+                                </Grid>
+
+                                <!--  Recommended food  -->
+
+                                <TextBox
+                                    Height="76"
+                                    AcceptsReturn="True"
+                                    Header="Rekommenderad mat"
+                                    PlaceholderText="Vilken mat passar till vinet?"
+                                    Text="{x:Bind ViewModel.RecommendedFood, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    TextWrapping="Wrap" />
+
+                            </StackPanel>
+
+                        </Border>
+
+                    </StackPanel>
+
+                    <!--  Right column  -->
+
+                    <StackPanel
+                        x:Name="SidePanel"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Spacing="18">
+
+                        <!--  Wine image  -->
+
+                        <Border Style="{StaticResource EditorCardStyle}">
+
+                            <StackPanel Spacing="16">
+
+                                <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Bild" />
+
+                                <Border
+                                    Height="260"
+                                    Padding="16"
+                                    Background="{StaticResource WhiteTextBrush}"
+                                    BorderBrush="{StaticResource CardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10">
+
+                                    <controls:WineImage ImageReference="{x:Bind ViewModel.CurrentImageReference, Mode=OneWay}" SelectedImagePath="{x:Bind ViewModel.SelectedImagePath, Mode=OneWay}" />
+
+                                </Border>
+
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    FontSize="12"
+                                    Foreground="{StaticResource SecondaryTextBrush}"
+                                    Text="{x:Bind ViewModel.SelectedImageName, Mode=OneWay}"
+                                    TextAlignment="Center"
+                                    TextWrapping="Wrap" />
+
+                                <Button
+                                    Width="Auto"
+                                    HorizontalAlignment="Stretch"
+                                    Click="ChooseImage_Click"
+                                    Content="Välj bild"
+                                    Style="{StaticResource EditButtonStyle}" />
+
+                                <Button
+                                    Width="Auto"
+                                    HorizontalAlignment="Stretch"
+                                    Click="RemoveImage_Click"
+                                    Content="Ta bort bild"
+                                    IsEnabled="{x:Bind ViewModel.CanRemoveSavedImage, Mode=OneWay}"
+                                    Style="{StaticResource DeleteButtonStyle}" />
+
+                            </StackPanel>
+
+                        </Border>
+
+                        <!--  Classification  -->
+
+                        <Border Style="{StaticResource EditorCardStyle}">
+
+                            <StackPanel Spacing="14">
+
+                                <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Klassificering" />
+
+                                <ToggleSwitch
+                                    HorizontalAlignment="Left"
+                                    IsOn="{x:Bind ViewModel.IsFineWine, Mode=TwoWay}"
+                                    OffContent="Husvin"
+                                    OnContent="Fine Wine" />
+
+                            </StackPanel>
+
+                        </Border>
+
+                        <!--  Save button  -->
+
+                        <Button
+                            Height="44"
+                            HorizontalAlignment="Stretch"
+                            Command="{x:Bind ViewModel.SaveWineCommand}"
+                            Content="{x:Bind ViewModel.SaveButtonText, Mode=OneWay}"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+
+                        <!--  Success message  -->
+
+                        <Border
+                            Padding="14"
+                            Background="{StaticResource SuccessBackgroundBrush}"
+                            BorderBrush="{StaticResource SuccessBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Visibility="{x:Bind ViewModel.SuccessMessage, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}">
+
+                            <Grid ColumnSpacing="10">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <FontIcon
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    Foreground="{StaticResource SuccessBrush}"
+                                    Glyph="&#xE73E;" />
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.LiveSetting="Polite"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource SuccessBrush}"
+                                    Text="{x:Bind ViewModel.SuccessMessage, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+
+                            </Grid>
+
+                        </Border>
+
+                        <!--  Error message  -->
+
+                        <Border
+                            Padding="14"
+                            Background="{StaticResource ErrorBackgroundBrush}"
+                            BorderBrush="{StaticResource ErrorBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}">
+
+                            <Grid ColumnSpacing="10">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <FontIcon
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    Foreground="{StaticResource ErrorBrush}"
+                                    Glyph="&#xE783;" />
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.LiveSetting="Assertive"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource ErrorBrush}"
+                                    Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+
+                            </Grid>
+
+                        </Border>
+
+                    </StackPanel>
+
+                    <!--  Responsive layout  -->
+
+                    <VisualStateManager.VisualStateGroups>
+
+                        <VisualStateGroup>
+
+                            <VisualState x:Name="WideLayout">
+
+                                <VisualState.StateTriggers>
+                                    <AdaptiveTrigger MinWindowWidth="1000" />
+                                </VisualState.StateTriggers>
+
+                                <VisualState.Setters>
+                                    <Setter Target="SidePanel.Width" Value="260" />
+                                    <Setter Target="SidePanel.(Grid.Row)" Value="0" />
+                                    <Setter Target="SidePanel.(Grid.Column)" Value="1" />
+                                </VisualState.Setters>
+
+                            </VisualState>
+
+                            <VisualState x:Name="CompactLayout">
+
+                                <VisualState.StateTriggers>
+                                    <AdaptiveTrigger MinWindowWidth="0" />
+                                </VisualState.StateTriggers>
+
+                                <VisualState.Setters>
+                                    <Setter Target="FormPanel.(Grid.ColumnSpan)" Value="2" />
+                                    <Setter Target="SidePanel.(Grid.Row)" Value="1" />
+                                    <Setter Target="SidePanel.(Grid.Column)" Value="0" />
+                                    <Setter Target="SidePanel.(Grid.ColumnSpan)" Value="2" />
+                                </VisualState.Setters>
+
+                            </VisualState>
+
+                        </VisualStateGroup>
+
+                    </VisualStateManager.VisualStateGroups>
+                </Grid>
 
             </StackPanel>
 
-            <!--  Main layout  -->
-
-            <Grid ColumnSpacing="20" RowSpacing="20">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
-                <!--  Left column  -->
-
-                <StackPanel
-                    x:Name="FormPanel"
-                    Grid.Row="0"
-                    Grid.Column="0"
-                    Spacing="18">
-
-                    <!--  Basic information  -->
-
-                    <Border Style="{StaticResource EditorCardStyle}">
-
-                        <StackPanel Spacing="16">
-
-                            <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Grunduppgifter" />
-
-                            <Grid ColumnSpacing="16">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <!--  Wine name  -->
-
-                                <StackPanel Grid.Column="0">
-
-                                    <TextBox
-                                        Header="Vinets namn *"
-                                        PlaceholderText="Ange vinets namn"
-                                        Text="{x:Bind ViewModel.WineName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                                    <TextBlock
-                                        Style="{StaticResource FieldErrorStyle}"
-                                        Text="{x:Bind ViewModel.WineNameError, Mode=OneWay}"
-                                        Visibility="{x:Bind ViewModel.WineNameError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
-
-                                </StackPanel>
-
-                                <!--  Producer  -->
-
-                                <StackPanel Grid.Column="1">
-
-                                    <TextBox
-                                        Header="Producent *"
-                                        PlaceholderText="Ange producent"
-                                        Text="{x:Bind ViewModel.WineProducer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                                    <TextBlock
-                                        Style="{StaticResource FieldErrorStyle}"
-                                        Text="{x:Bind ViewModel.WineProducerError, Mode=OneWay}"
-                                        Visibility="{x:Bind ViewModel.WineProducerError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
-
-                                </StackPanel>
-
-                            </Grid>
-
-                            <!--  Description  -->
-
-                            <StackPanel>
-
-                                <TextBox
-                                    Height="100"
-                                    AcceptsReturn="True"
-                                    Header="Beskrivning *"
-                                    PlaceholderText="Beskriv vinets smak, doft och karaktär..."
-                                    Text="{x:Bind ViewModel.WineDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    TextWrapping="Wrap" />
-
-                                <TextBlock
-                                    Style="{StaticResource FieldErrorStyle}"
-                                    Text="{x:Bind ViewModel.WineDescriptionError, Mode=OneWay}"
-                                    Visibility="{x:Bind ViewModel.WineDescriptionError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
-
-                            </StackPanel>
-
-                        </StackPanel>
-
-                    </Border>
-
-                    <!--  Origin  -->
-
-                    <Border Style="{StaticResource EditorCardStyle}">
-
-                        <StackPanel Spacing="16">
-
-                            <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Ursprung" />
-
-                            <Grid ColumnSpacing="16">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <!--  Country  -->
-
-                                <StackPanel Grid.Column="0">
-
-                                    <TextBox
-                                        Header="Land *"
-                                        PlaceholderText="Exempelvis Frankrike"
-                                        Text="{x:Bind ViewModel.WineCountry, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                                    <TextBlock
-                                        Style="{StaticResource FieldErrorStyle}"
-                                        Text="{x:Bind ViewModel.WineCountryError, Mode=OneWay}"
-                                        Visibility="{x:Bind ViewModel.WineCountryError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
-
-                                </StackPanel>
-
-                                <!--  Region  -->
-
-                                <TextBox
-                                    Grid.Column="1"
-                                    VerticalAlignment="Top"
-                                    Header="Region"
-                                    PlaceholderText="Exempelvis Bordeaux"
-                                    Text="{x:Bind ViewModel.WineRegion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                            </Grid>
-
-                        </StackPanel>
-
-                    </Border>
-
-                    <!--  Wine information  -->
-
-                    <Border Style="{StaticResource EditorCardStyle}">
-
-                        <StackPanel Spacing="16">
-
-                            <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Vininformation" />
-
-                            <Grid ColumnSpacing="16">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <!--  Wine type  -->
-
-                                <controls:NoWheelComboBox
-                                    Grid.Column="0"
-                                    MinHeight="36"
-                                    HorizontalAlignment="Stretch"
-                                    VerticalAlignment="Top"
-                                    CornerRadius="8"
-                                    Header="Vintyp *"
-                                    ItemsSource="{x:Bind ViewModel.WineTypes}"
-                                    SelectedItem="{x:Bind ViewModel.SelectedWineType, Mode=TwoWay}">
-
-                                    <controls:NoWheelComboBox.ItemTemplate>
-
-                                        <DataTemplate>
-
-                                            <TextBlock Text="{Binding Converter={StaticResource WineTypeDisplayConverter}}" />
-
-                                        </DataTemplate>
-
-                                    </controls:NoWheelComboBox.ItemTemplate>
-
-                                </controls:NoWheelComboBox>
-
-                                <!--  Grape  -->
-
-                                <StackPanel Grid.Column="1">
-
-                                    <TextBox
-                                        Header="Druva *"
-                                        PlaceholderText="Exempelvis Merlot"
-                                        Text="{x:Bind ViewModel.WineGrape, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                                    <TextBlock
-                                        Style="{StaticResource FieldErrorStyle}"
-                                        Text="{x:Bind ViewModel.WineGrapeError, Mode=OneWay}"
-                                        Visibility="{x:Bind ViewModel.WineGrapeError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
-
-                                </StackPanel>
-
-                            </Grid>
-
-                            <!--  Custom wine type  -->
-
-                            <StackPanel Visibility="{x:Bind ViewModel.IsCustomWineTypeVisible, Mode=OneWay}">
-
-                                <TextBox
-                                    Header="Annan vintyp *"
-                                    PlaceholderText="Ange annan vintyp"
-                                    Text="{x:Bind ViewModel.CustomWineType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                                <TextBlock
-                                    Style="{StaticResource FieldErrorStyle}"
-                                    Text="{x:Bind ViewModel.CustomWineTypeError, Mode=OneWay}"
-                                    Visibility="{x:Bind ViewModel.CustomWineTypeError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
-
-                            </StackPanel>
-
-                            <!--  Vintage and alcohol percentage  -->
-
-                            <Grid ColumnSpacing="16">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <!--  Vintage  -->
-
-                                <StackPanel Grid.Column="0">
-
-                                    <TextBox
-                                        Header="Årgång *"
-                                        InputScope="Number"
-                                        MaxLength="4"
-                                        PlaceholderText="Exempelvis 2020"
-                                        Text="{x:Bind ViewModel.WineYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                                    <TextBlock
-                                        Style="{StaticResource FieldErrorStyle}"
-                                        Text="{x:Bind ViewModel.WineYearError, Mode=OneWay}"
-                                        Visibility="{x:Bind ViewModel.WineYearError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
-
-                                </StackPanel>
-
-                                <!--  Alcohol percentage  -->
-
-                                <StackPanel Grid.Column="1">
-
-                                    <TextBox
-                                        Header="Alkoholhalt (%) *"
-                                        InputScope="Number"
-                                        PlaceholderText="Exempelvis 13,5"
-                                        Text="{x:Bind ViewModel.AlcoholPercentage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                                    <TextBlock
-                                        Style="{StaticResource FieldErrorStyle}"
-                                        Text="{x:Bind ViewModel.AlcoholPercentageError, Mode=OneWay}"
-                                        Visibility="{x:Bind ViewModel.AlcoholPercentageError, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
-
-                                </StackPanel>
-
-                            </Grid>
-
-                            <!--  Recommended food  -->
-
-                            <TextBox
-                                Height="76"
-                                AcceptsReturn="True"
-                                Header="Rekommenderad mat"
-                                PlaceholderText="Vilken mat passar till vinet?"
-                                Text="{x:Bind ViewModel.RecommendedFood, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                TextWrapping="Wrap" />
-
-                        </StackPanel>
-
-                    </Border>
+        </ScrollViewer>
+
+        <!--  Loading overlay  -->
+        <Grid Background="#66000000" Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}">
+
+            <Border
+                Padding="36,26"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="#FF252320"
+                CornerRadius="16">
+
+                <StackPanel HorizontalAlignment="Center" Spacing="16">
+
+                    <ProgressRing
+                        Width="42"
+                        Height="42"
+                        HorizontalAlignment="Center"
+                        Foreground="{StaticResource SmakGoldBrush}"
+                        IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource SmakGoldBrush}"
+                        Text="{x:Bind ViewModel.LoadingMessage, Mode=OneWay}" />
 
                 </StackPanel>
 
-                <!--  Right column  -->
+            </Border>
 
-                <StackPanel
-                    x:Name="SidePanel"
-                    Grid.Row="0"
-                    Grid.Column="1"
-                    Spacing="18">
+        </Grid>
 
-                    <!--  Wine image  -->
+        <!--  Load error overlay  -->
+        <Grid Background="#99000000" Visibility="{x:Bind ViewModel.HasLoadError, Mode=OneWay}">
 
-                    <Border Style="{StaticResource EditorCardStyle}">
+            <Border
+                MaxWidth="420"
+                Margin="24"
+                Padding="36,30"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="#FF252320"
+                BorderBrush="{StaticResource SmakGoldBrush}"
+                BorderThickness="1"
+                CornerRadius="16">
 
-                        <StackPanel Spacing="16">
+                <StackPanel HorizontalAlignment="Center" Spacing="18">
 
-                            <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Bild" />
+                    <!--  Error icon  -->
+                    <FontIcon
+                        HorizontalAlignment="Center"
+                        FontSize="38"
+                        Foreground="{StaticResource SmakGoldBrush}"
+                        Glyph="&#xE7BA;" />
 
-                            <Border
-                                Height="260"
-                                Padding="16"
-                                Background="{StaticResource WhiteTextBrush}"
-                                BorderBrush="{StaticResource CardBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="10">
+                    <!--  Error heading  -->
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource SmakGoldBrush}"
+                        Text="Kunde inte hämta vinet"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
 
-                                <controls:WineImage ImageReference="{x:Bind ViewModel.CurrentImageReference, Mode=OneWay}" SelectedImagePath="{x:Bind ViewModel.SelectedImagePath, Mode=OneWay}" />
+                    <!--  Error description  -->
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="15"
+                        Foreground="#FFF2EFE9"
+                        Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
 
-                            </Border>
-
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                FontSize="12"
-                                Foreground="{StaticResource SecondaryTextBrush}"
-                                Text="{x:Bind ViewModel.SelectedImageName, Mode=OneWay}"
-                                TextAlignment="Center"
-                                TextWrapping="Wrap" />
-
-                            <Button
-                                Width="Auto"
-                                HorizontalAlignment="Stretch"
-                                Click="ChooseImage_Click"
-                                Content="Välj bild"
-                                Style="{StaticResource EditButtonStyle}" />
-
-                            <Button
-                                Width="Auto"
-                                HorizontalAlignment="Stretch"
-                                Click="RemoveImage_Click"
-                                Content="Ta bort bild"
-                                IsEnabled="{x:Bind ViewModel.CanRemoveSavedImage, Mode=OneWay}"
-                                Style="{StaticResource DeleteButtonStyle}" />
-
-                        </StackPanel>
-
-                    </Border>
-
-                    <!--  Classification  -->
-
-                    <Border Style="{StaticResource EditorCardStyle}">
-
-                        <StackPanel Spacing="14">
-
-                            <TextBlock Style="{StaticResource EditorSectionTitleStyle}" Text="Klassificering" />
-
-                            <ToggleSwitch
-                                HorizontalAlignment="Left"
-                                IsOn="{x:Bind ViewModel.IsFineWine, Mode=TwoWay}"
-                                OffContent="Husvin"
-                                OnContent="Fine Wine" />
-
-                        </StackPanel>
-
-                    </Border>
-
-                    <!--  Save button  -->
-
+                    <!--  Retry button  -->
                     <Button
-                        Height="44"
-                        HorizontalAlignment="Stretch"
-                        Command="{x:Bind ViewModel.SaveWineCommand}"
-                        Content="{x:Bind ViewModel.SaveButtonText, Mode=OneWay}"
+                        Margin="0,6,0,0"
+                        HorizontalAlignment="Center"
+                        Click="RetryLoad_Click"
+                        Content="Försök igen"
                         Style="{StaticResource PrimaryButtonStyle}" />
 
-                    <!--  Success message  -->
-
-                    <Border
-                        Padding="14"
-                        Background="{StaticResource SuccessBackgroundBrush}"
-                        BorderBrush="{StaticResource SuccessBorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Visibility="{x:Bind ViewModel.SuccessMessage, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}">
-
-                        <Grid ColumnSpacing="10">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <FontIcon
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                FontSize="18"
-                                Foreground="{StaticResource SuccessBrush}"
-                                Glyph="&#xE73E;" />
-
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                AutomationProperties.LiveSetting="Polite"
-                                FontSize="13"
-                                FontWeight="SemiBold"
-                                Foreground="{StaticResource SuccessBrush}"
-                                Text="{x:Bind ViewModel.SuccessMessage, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-
-                        </Grid>
-
-                    </Border>
-
-                    <!--  Error message  -->
-
-                    <Border
-                        Padding="14"
-                        Background="{StaticResource ErrorBackgroundBrush}"
-                        BorderBrush="{StaticResource ErrorBorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}">
-
-                        <Grid ColumnSpacing="10">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <FontIcon
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                FontSize="18"
-                                Foreground="{StaticResource ErrorBrush}"
-                                Glyph="&#xE783;" />
-
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                AutomationProperties.LiveSetting="Assertive"
-                                FontSize="13"
-                                FontWeight="SemiBold"
-                                Foreground="{StaticResource ErrorBrush}"
-                                Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-
-                        </Grid>
-
-                    </Border>
-
                 </StackPanel>
 
-                <!--  Responsive layout  -->
+            </Border>
 
-                <VisualStateManager.VisualStateGroups>
+        </Grid>
 
-                    <VisualStateGroup>
-
-                        <VisualState x:Name="WideLayout">
-
-                            <VisualState.StateTriggers>
-                                <AdaptiveTrigger MinWindowWidth="1000" />
-                            </VisualState.StateTriggers>
-
-                            <VisualState.Setters>
-                                <Setter Target="SidePanel.Width" Value="260" />
-                                <Setter Target="SidePanel.(Grid.Row)" Value="0" />
-                                <Setter Target="SidePanel.(Grid.Column)" Value="1" />
-                            </VisualState.Setters>
-
-                        </VisualState>
-
-                        <VisualState x:Name="CompactLayout">
-
-                            <VisualState.StateTriggers>
-                                <AdaptiveTrigger MinWindowWidth="0" />
-                            </VisualState.StateTriggers>
-
-                            <VisualState.Setters>
-                                <Setter Target="FormPanel.(Grid.ColumnSpan)" Value="2" />
-                                <Setter Target="SidePanel.(Grid.Row)" Value="1" />
-                                <Setter Target="SidePanel.(Grid.Column)" Value="0" />
-                                <Setter Target="SidePanel.(Grid.ColumnSpan)" Value="2" />
-                            </VisualState.Setters>
-
-                        </VisualState>
-
-                    </VisualStateGroup>
-
-                </VisualStateManager.VisualStateGroups>
-            </Grid>
-
-        </StackPanel>
-
-    </ScrollViewer>
+    </Grid>
 
 </Page>
