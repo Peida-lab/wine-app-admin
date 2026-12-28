@@ -33,6 +33,7 @@
 
 	<!-- XAML pages and assets -->
 	<ItemGroup>
+		<None Remove="appsettings.json" />
 		<None Remove="Assets\SmakPaperTexture.png" />
 		<None Remove="Assets\SmakPattern.png" />
 		<None Remove="Pages\HomePage.xaml" />
@@ -47,6 +48,9 @@
 
 	<!-- Application images and assets -->
 	<ItemGroup>
+		<Content Include="appsettings.json">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
 		<Content Include="Assets\SplashScreen.scale-200.png">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
