@@ -314,6 +314,93 @@ public class WinesControllerTests
         _wineServiceMock.VerifyNoOtherCalls();
     }
 
+    // DELETE WINE IMAGE
+
+    [Fact]
+    public async Task DeleteWineImage_ExistingWine_ReturnsNoContent()
+    {
+        // Arrange
+        var wine = CreateTestWine();
+        wine.ImageReference = $"{Guid.NewGuid():N}.jpg";
+
+        _wineServiceMock
+            .Setup(x => x.GetWineByIdAsync(wine.WineId))
+            .ReturnsAsync(wine);
+
+        // Act
+        var result = await _controller.DeleteWineImage(wine.WineId);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+
+        _wineServiceMock.Verify(
+            x => x.RemoveWineImageAsync(wine.WineId),
+            Times.Once);
+
+        _wineServiceMock.Verify(
+            x => x.DeleteWineAsync(It.IsAny<Guid>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteWineImage_NonExistingWine_ReturnsNotFound()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+
+        _wineServiceMock
+            .Setup(x => x.GetWineByIdAsync(id))
+            .ReturnsAsync((Wine?)null);
+
+        // Act
+        var result = await _controller.DeleteWineImage(id);
+
+        // Assert
+        Assert.IsType<NotFoundObjectResult>(result);
+
+        _wineServiceMock.Verify(
+            x => x.RemoveWineImageAsync(It.IsAny<Guid>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteWineImage_EmptyGuid_ReturnsBadRequest()
+    {
+        // Act
+        var result = await _controller.DeleteWineImage(Guid.Empty);
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        _wineServiceMock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task DeleteWineImage_WineWithoutImage_ReturnsNoContent()
+    {
+        // Arrange
+        var wine = CreateTestWine();
+        wine.ImageReference = null;
+
+        _wineServiceMock
+            .Setup(x => x.GetWineByIdAsync(wine.WineId))
+            .ReturnsAsync(wine);
+
+        // Act
+        var result = await _controller.DeleteWineImage(wine.WineId);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+
+        _wineServiceMock.Verify(
+            x => x.RemoveWineImageAsync(wine.WineId),
+            Times.Once);
+
+        _wineServiceMock.Verify(
+            x => x.DeleteWineAsync(It.IsAny<Guid>()),
+            Times.Never);
+    }
+
     // TEST HELPERS
 
     private static Wine CreateTestWine()
