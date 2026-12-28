@@ -2,9 +2,9 @@
 using Microsoft.UI.Xaml;
 using System;
 using System.Net.Http;
+using WineApp.ApiClient;
 using WineApp.Presentation.Navigation;
 using WineApp.Presentation.Pages;
-using WineApp.Presentation.Services.Api;
 using WineApp.Presentation.ViewModels;
 
 namespace WineApp.Presentation;

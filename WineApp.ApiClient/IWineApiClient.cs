@@ -1,11 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Threading.Tasks;
-using WineApp.Contracts.Wines;
+﻿using WineApp.Contracts.Wines;
 using WineApp.Domain.Wines.Enums;
 
-namespace WineApp.Presentation.Services.Api;
+namespace WineApp.ApiClient;
 
 public interface IWineApiClient
 {

@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
 using WineApp.Presentation.Mappers;
-using WineApp.Presentation.Services.Api;
+using WineApp.ApiClient;
 
 namespace WineApp.Presentation.ViewModels;
 

@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\WineApp.ApiClient\WineApp.ApiClient.csproj" />
     <ProjectReference Include="..\WineApp.Api\WineApp.Api.csproj" />
     <ProjectReference Include="..\WineApp.Application\WineApp.Application.csproj" />
     <ProjectReference Include="..\WineApp.Contracts\WineApp.Contracts.csproj" />
