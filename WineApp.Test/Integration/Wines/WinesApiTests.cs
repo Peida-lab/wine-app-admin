@@ -298,6 +298,41 @@ public class WinesApiTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    // VALIDATION
+
+    [Theory]
+    [InlineData("WineName")]
+    [InlineData("WineDescription")]
+    [InlineData("WineProducer")]
+    [InlineData("WineCountry")]
+    [InlineData("WineType")]
+    [InlineData("WineGrape")]
+    [InlineData("WineYear")]
+    [InlineData("AlcoholPercentage")]
+    public async Task CreateWine_MissingRequiredField_ReturnsBadRequest(
+        string fieldName)
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+        using var form = CreateWineForm(omitField: fieldName);
+
+        // Act
+        using var response = await client.PostAsync(
+            "/api/wines",
+            form);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var wines = await client.GetFromJsonAsync<List<WineResponse>>(
+            "/api/wines");
+
+        Assert.NotNull(wines);
+        Assert.Empty(wines);
+    }
+
     // TEST HELPERS
 
     private static HttpClient CreateClient(WineAppFactory factory)
@@ -310,24 +345,30 @@ public class WinesApiTests
     }
 
     private static MultipartFormDataContent CreateWineForm(
-        string wineName = "Barolo")
+        string wineName = "Barolo",
+        string? omitField = null)
     {
         var form = new MultipartFormDataContent();
 
-        form.Add(new StringContent(wineName), "WineName");
-        form.Add(
-            new StringContent("A full-bodied Italian red wine."),
-            "WineDescription");
+        void AddField(string name, string value)
+        {
+            if (name != omitField)
+            {
+                form.Add(new StringContent(value), name);
+            }
+        }
 
-        form.Add(new StringContent("Marchesi di Barolo"), "WineProducer");
-        form.Add(new StringContent("Italy"), "WineCountry");
-        form.Add(new StringContent("Piedmont"), "WineRegion");
-        form.Add(new StringContent("Red"), "WineType");
-        form.Add(new StringContent("Nebbiolo"), "WineGrape");
-        form.Add(new StringContent("2020"), "WineYear");
-        form.Add(new StringContent("14.5"), "AlcoholPercentage");
-        form.Add(new StringContent("Beef"), "RecommendedFood");
-        form.Add(new StringContent("true"), "IsFineWine");
+        AddField("WineName", wineName);
+        AddField("WineDescription", "A full-bodied Italian red wine.");
+        AddField("WineProducer", "Marchesi di Barolo");
+        AddField("WineCountry", "Italy");
+        AddField("WineRegion", "Piedmont");
+        AddField("WineType", "Red");
+        AddField("WineGrape", "Nebbiolo");
+        AddField("WineYear", "2020");
+        AddField("AlcoholPercentage", "14.5");
+        AddField("RecommendedFood", "Beef");
+        AddField("IsFineWine", "true");
 
         return form;
     }
