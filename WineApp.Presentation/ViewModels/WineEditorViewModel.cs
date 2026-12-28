@@ -11,7 +11,6 @@ using System.Threading.Tasks;
 using WineApp.Application.Wines;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
-using WineApp.Domain.Wines.ValueObjects;
 using WineApp.Presentation.Mappers;
 using WineApp.Presentation.Services.Api;
 
@@ -526,7 +525,7 @@ public partial class WineEditorViewModel(
         }
     }
 
-    // Save wine
+    // Save wine through the Web API
 
     [RelayCommand]
     private async Task SaveWineAsync()
@@ -561,48 +560,48 @@ public partial class WineEditorViewModel(
                     ? null
                     : Path.GetFileName(SelectedImagePath);
 
+            // Create or update wine through the API
+            var response = await _wineApiClient.SaveWineAsync(
+                wineId: IsEditMode ? _editingWine!.WineId : null,
+                wineName: WineName,
+                wineDescription: WineDescription,
+                wineProducer: WineProducer,
+                wineCountry: WineCountry,
+                wineRegion: WineRegion,
+                wineType: SelectedWineType,
+                customWineType: IsCustomWineTypeVisible
+                    ? CustomWineType
+                    : null,
+                wineGrape: WineGrape,
+                wineYear: year,
+                alcoholPercentage: percentage,
+                recommendedFood: RecommendedFood,
+                imageStream: imageStream,
+                imageFileName: imageFileName,
+                isFineWine: IsFineWine);
+
             // Update existing wine
             if (IsEditMode)
             {
-                WineName validatedName = new(WineName);
-                WineDescription validatedDescription = new(WineDescription);
-                WineProducer validatedProducer = new(WineProducer);
-                WineCountry validatedCountry = new(WineCountry);
-                WineGrape validatedGrape = new(WineGrape);
-                WineYear validatedYear = new(year);
-                WinePercentage validatedPercentage = new(percentage);
+                if (response is null)
+                {
+                    ShowErrorMessage(
+                        "Servern returnerade ingen vininformation.");
 
-                Wine wine = _editingWine!;
+                    return;
+                }
 
-                wine.WineName = validatedName;
-                wine.WineDescription = validatedDescription;
-                wine.WineProducer = validatedProducer;
-                wine.WineCountry = validatedCountry;
-                wine.WineRegion = WineRegion;
-                wine.WineType = SelectedWineType;
+                _editingWine = response.ToDomain();
 
-                wine.CustomWineType = IsCustomWineTypeVisible
-                    ? CustomWineType
-                    : null;
-
-                wine.WineGrape = validatedGrape;
-                wine.WineYear = validatedYear;
-                wine.AlcoholPercentage = validatedPercentage;
-                wine.RecommendedFood = RecommendedFood;
-                wine.IsFineWine = IsFineWine;
-
-                await _wineService.UpdateWineAsync(
-                    wine,
-                    imageStream: imageStream,
-                    imageFileName: imageFileName);
-
-                CurrentImageReference = wine.ImageReference;
+                CurrentImageReference = _editingWine.ImageReference;
                 SelectedImagePath = null;
 
                 SelectedImageName =
-                    string.IsNullOrWhiteSpace(wine.ImageReference)
+                    string.IsNullOrWhiteSpace(CurrentImageReference)
                         ? "Ingen bild vald"
                         : "Bild sparad – välj en ny bild för att ersätta";
+
+                OnPropertyChanged(nameof(CanRemoveSavedImage));
 
                 ClearValidationErrors();
 
@@ -610,25 +609,7 @@ public partial class WineEditorViewModel(
             }
             else
             {
-                // Create new wine through the Web API
-                await _wineApiClient.CreateWineAsync(
-                    wineName: WineName,
-                    wineDescription: WineDescription,
-                    wineProducer: WineProducer,
-                    wineCountry: WineCountry,
-                    wineRegion: WineRegion,
-                    wineType: SelectedWineType,
-                    customWineType: IsCustomWineTypeVisible
-                        ? CustomWineType
-                        : null,
-                    wineGrape: WineGrape,
-                    wineYear: year,
-                    alcoholPercentage: percentage,
-                    recommendedFood: RecommendedFood,
-                    imageStream: imageStream,
-                    imageFileName: imageFileName,
-                    isFineWine: IsFineWine);
-
+                // New wine successfully created
                 ResetForm();
 
                 ShowSuccessMessage("Vinet har sparats!");
@@ -640,6 +621,9 @@ public partial class WineEditorViewModel(
             {
                 HttpStatusCode.BadRequest =>
                     "Kontrollera vinets uppgifter och bildformat.",
+
+                HttpStatusCode.NotFound =>
+                    "Vinet kunde inte hittas.",
 
                 HttpStatusCode.RequestEntityTooLarge =>
                     "Bilden får vara högst 10 MB.",
@@ -667,7 +651,7 @@ public partial class WineEditorViewModel(
         catch (IOException)
         {
             ShowErrorMessage(
-                "Det gick inte att läsa eller spara bildfilen.");
+                "Det gick inte att läsa bildfilen.");
         }
         catch (Exception)
         {

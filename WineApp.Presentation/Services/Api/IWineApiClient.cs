@@ -13,7 +13,8 @@ public interface IWineApiClient
 
     Task<WineResponse?> GetWineByIdAsync(Guid id);
 
-    Task CreateWineAsync(
+    Task<WineResponse?> SaveWineAsync(
+        Guid? wineId,
         string wineName,
         string wineDescription,
         string wineProducer,

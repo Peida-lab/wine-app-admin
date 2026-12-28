@@ -39,8 +39,9 @@ public sealed class WineApiClient(HttpClient httpClient)
                 "API returned an empty response.");
     }
 
-    // Create wine
-    public async Task CreateWineAsync(
+    // Create or update wine
+    public async Task<WineResponse?> SaveWineAsync(
+        Guid? wineId,
         string wineName,
         string wineDescription,
         string wineProducer,
@@ -112,12 +113,29 @@ public sealed class WineApiClient(HttpClient httpClient)
                 imageFileName);
         }
 
-        // Send request to the API
-        using var response = await httpClient.PostAsync(
+        // Update existing wine
+        if (wineId.HasValue)
+        {
+            using var response = await httpClient.PutAsync(
+                $"api/wines/{wineId.Value}",
+                form);
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content
+                .ReadFromJsonAsync<WineResponse>()
+                ?? throw new InvalidOperationException(
+                    "API returned an empty response.");
+        }
+
+        // Create new wine
+        using var createResponse = await httpClient.PostAsync(
             "api/wines",
             form);
 
-        response.EnsureSuccessStatusCode();
+        createResponse.EnsureSuccessStatusCode();
+
+        return null;
     }
 
     // Delete wine by ID
