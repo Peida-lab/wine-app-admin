@@ -418,6 +418,8 @@ public class WinesApiTests
     [Fact]
     public async Task CreateWine_WithValidImage_SavesWineAndImage()
     {
+
+
         // Arrange
         await using var factory = new WineAppFactory();
 
@@ -461,6 +463,52 @@ public class WinesApiTests
         var savedBytes = await File.ReadAllBytesAsync(imagePath);
 
         Assert.Equal(imageBytes, savedBytes);
+    }
+
+    [Theory]
+    [InlineData("wine.gif", "image/gif", 100)]
+    [InlineData("wine.txt", "text/plain", 100)]
+    [InlineData("wine.png", "image/png", 100)]
+    [InlineData("wine.jpg", "image/jpeg", 100)]
+    [InlineData("wine.png", "image/png", 0)]
+    [InlineData("wine.png", "image/png", 10485761)]
+    public async Task CreateWine_WithInvalidImage_ReturnsBadRequest(
+    string fileName,
+    string contentType,
+    int fileSize)
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+        using var form = CreateWineForm();
+
+        byte[] imageBytes = new byte[fileSize];
+
+        using var imageContent = new ByteArrayContent(imageBytes);
+
+        imageContent.Headers.ContentType =
+            new System.Net.Http.Headers.MediaTypeHeaderValue(
+                contentType);
+
+        form.Add(imageContent, "Image", fileName);
+
+        // Act
+        using var response = await client.PostAsync(
+            "/api/wines",
+            form);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var wines = await client.GetFromJsonAsync<List<WineResponse>>(
+            "/api/wines");
+
+        Assert.NotNull(wines);
+        Assert.Empty(wines);
+
+        Assert.Empty(
+            Directory.GetFiles(factory.StoragePaths.ImagesFolder));
     }
 
     // TEST HELPERS
