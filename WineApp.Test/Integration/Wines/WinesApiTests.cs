@@ -602,6 +602,82 @@ public class WinesApiTests
 
         Assert.Equal(imageBytes, savedBytes);
     }
+
+
+    [Fact]
+    public async Task UpdateWine_WithoutNewImage_PreservesExistingImage()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+        using var createForm = CreateWineForm();
+
+        byte[] imageBytes = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=");
+
+        using var imageContent = new ByteArrayContent(imageBytes);
+
+        imageContent.Headers.ContentType =
+            new System.Net.Http.Headers.MediaTypeHeaderValue(
+                "image/png");
+
+        createForm.Add(imageContent, "Image", "wine.png");
+
+        using var createResponse = await client.PostAsync(
+            "/api/wines",
+            createForm);
+
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+
+        var wines = await client.GetFromJsonAsync<List<WineResponse>>(
+            "/api/wines");
+
+        Assert.NotNull(wines);
+
+        var createdWine = Assert.Single(wines);
+
+        Assert.False(string.IsNullOrWhiteSpace(
+            createdWine.ImageReference));
+
+        var imagePath = Path.Combine(
+            factory.StoragePaths.ImagesFolder,
+            createdWine.ImageReference!);
+
+        Assert.True(File.Exists(imagePath));
+
+        using var updateForm = CreateWineForm(
+            wineName: "Updated Barolo");
+
+        // Act
+        using var response = await client.PutAsync(
+            $"/api/wines/{createdWine.WineId}",
+            updateForm);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var updatedWine = await client.GetFromJsonAsync<WineResponse>(
+            $"/api/wines/{createdWine.WineId}");
+
+        Assert.NotNull(updatedWine);
+
+        Assert.Equal(createdWine.WineId, updatedWine.WineId);
+        Assert.Equal("Updated Barolo", updatedWine.WineName);
+
+        Assert.Equal(
+            createdWine.ImageReference,
+            updatedWine.ImageReference);
+
+        Assert.True(File.Exists(imagePath));
+
+        Assert.Single(
+            Directory.GetFiles(factory.StoragePaths.ImagesFolder));
+
+        var savedBytes = await File.ReadAllBytesAsync(imagePath);
+
+        Assert.Equal(imageBytes, savedBytes);
+    }
     // TEST HELPERS
 
     private static HttpClient CreateClient(WineAppFactory factory)
