@@ -1,16 +1,17 @@
-﻿
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using System;
+using System.Diagnostics;
 using System.Globalization;
+using System.Net.Http;
 using System.Threading.Tasks;
-using WineApp.Application.Wines;
 using WineApp.Domain.Wines.Enums;
-using WineApp.Domain.Wines.Models;
+using WineApp.Presentation.Mappers;
+using WineApp.Presentation.Services.Api;
 
 namespace WineApp.Presentation.ViewModels;
 
 public partial class WineDetailsViewModel(
-    IWineService wineService)
+    IWineApiClient wineApiClient)
     : ObservableObject
 {
     [ObservableProperty]
@@ -61,6 +62,7 @@ public partial class WineDetailsViewModel(
     [ObservableProperty]
     public partial string ErrorMessage { get; set; } = string.Empty;
 
+    // Load wine details from the Web API
     public async Task LoadWineAsync(Guid? wineId)
     {
         IsWineLoaded = false;
@@ -77,14 +79,16 @@ public partial class WineDetailsViewModel(
 
         try
         {
-            Wine? wine =
-                await wineService.GetWineByIdAsync(wineId.Value);
+            var response = await wineApiClient
+                .GetWineByIdAsync(wineId.Value);
 
-            if (wine is null)
+            if (response is null)
             {
                 ErrorMessage = "Vinet kunde inte hittas.";
                 return;
             }
+
+            var wine = response.ToDomain();
 
             WineName = wine.WineName.Value;
             WineDescription = wine.WineDescription.Value;
@@ -135,9 +139,26 @@ public partial class WineDetailsViewModel(
 
             IsWineLoaded = true;
         }
-        catch (Exception)
+        catch (HttpRequestException exception)
         {
-            ErrorMessage = "Det gick inte att hämta vinets information.";
+            Debug.WriteLine(exception);
+
+            ErrorMessage =
+                "Det gick inte att hämta vinets information från servern.";
+        }
+        catch (TaskCanceledException exception)
+        {
+            Debug.WriteLine(exception);
+
+            ErrorMessage =
+                "Servern tog för lång tid på sig att svara.";
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine(exception);
+
+            ErrorMessage =
+                "Det gick inte att hämta vinets information.";
         }
         finally
         {
