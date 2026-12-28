@@ -11,6 +11,7 @@ namespace WineApp.Presentation.Services.Api;
 public sealed class WineApiClient(HttpClient httpClient)
     : IWineApiClient
 {
+    // Get all wines
     public async Task<List<WineResponse>> GetAllWinesAsync()
     {
         return await httpClient.GetFromJsonAsync<List<WineResponse>>(
@@ -19,6 +20,7 @@ public sealed class WineApiClient(HttpClient httpClient)
                 "API returned an empty response.");
     }
 
+    // Get wine by ID
     public async Task<WineResponse?> GetWineByIdAsync(Guid id)
     {
         using var response = await httpClient.GetAsync(
@@ -32,5 +34,14 @@ public sealed class WineApiClient(HttpClient httpClient)
         return await response.Content.ReadFromJsonAsync<WineResponse>()
             ?? throw new InvalidOperationException(
                 "API returned an empty response.");
+    }
+
+    // Delete wine by ID
+    public async Task DeleteWineAsync(Guid id)
+    {
+        using var response = await httpClient.DeleteAsync(
+            $"api/wines/{id}");
+
+        response.EnsureSuccessStatusCode();
     }
 }

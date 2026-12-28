@@ -8,7 +8,6 @@ using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
-using WineApp.Application.Wines;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
 using WineApp.Presentation.Mappers;
@@ -17,8 +16,7 @@ using WineApp.Presentation.Services.Api;
 namespace WineApp.Presentation.ViewModels;
 
 public partial class WinesPageViewModel(
-    IWineApiClient wineApiClient,
-    IWineService wineService)
+    IWineApiClient wineApiClient)
     : ObservableObject
 {
     private List<Wine> _allWines = [];
@@ -160,7 +158,7 @@ public partial class WinesPageViewModel(
 
         try
         {
-            await wineService.DeleteWineAsync(wineId);
+            await wineApiClient.DeleteWineAsync(wineId);
 
             await LoadWinesAsync();
         }

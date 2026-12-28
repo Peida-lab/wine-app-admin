@@ -10,4 +10,6 @@ public interface IWineApiClient
     Task<List<WineResponse>> GetAllWinesAsync();
 
     Task<WineResponse?> GetWineByIdAsync(Guid id);
+
+    Task DeleteWineAsync(Guid id);
 }
