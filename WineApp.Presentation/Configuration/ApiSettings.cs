@@ -25,11 +25,10 @@ public sealed class ApiSettings
             throw new InvalidOperationException(
                 "API-adressen måste avslutas med ett snedstreck.");
         }
-
-        if (TimeoutSeconds <= 0)
+        if (TimeoutSeconds is < 1 or > 300)
         {
             throw new InvalidOperationException(
-                "Timeout måste vara större än 0 sekunder.");
+                "Timeout måste vara mellan 1 och 300 sekunder.");
         }
     }
 }
