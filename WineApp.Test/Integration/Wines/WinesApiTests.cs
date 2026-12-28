@@ -413,6 +413,56 @@ public class WinesApiTests
             wine.AlcoholPercentage);
     }
 
+    // IMAGE UPLOAD
+
+    [Fact]
+    public async Task CreateWine_WithValidImage_SavesWineAndImage()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+        using var form = CreateWineForm();
+
+        byte[] imageBytes = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=");
+
+        using var imageContent = new ByteArrayContent(imageBytes);
+
+        imageContent.Headers.ContentType =
+            new System.Net.Http.Headers.MediaTypeHeaderValue(
+                "image/png");
+
+        form.Add(imageContent, "Image", "wine.png");
+
+        // Act
+        using var response = await client.PostAsync(
+            "/api/wines",
+            form);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var wines = await client.GetFromJsonAsync<List<WineResponse>>(
+            "/api/wines");
+
+        Assert.NotNull(wines);
+
+        var wine = Assert.Single(wines);
+
+        Assert.False(string.IsNullOrWhiteSpace(wine.ImageReference));
+
+        var imagePath = Path.Combine(
+            factory.StoragePaths.ImagesFolder,
+            wine.ImageReference!);
+
+        Assert.True(File.Exists(imagePath));
+
+        var savedBytes = await File.ReadAllBytesAsync(imagePath);
+
+        Assert.Equal(imageBytes, savedBytes);
+    }
+
     // TEST HELPERS
 
     private static HttpClient CreateClient(WineAppFactory factory)
