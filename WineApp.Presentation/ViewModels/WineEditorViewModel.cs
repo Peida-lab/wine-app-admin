@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using WineApp.Application.Wines;
@@ -424,7 +426,7 @@ public partial class WineEditorViewModel(
         SelectedImageName = Path.GetFileName(filePath);
     }
 
-    // Load wine
+    // Load wine from the Web API
 
     public async Task LoadWineAsync(Guid? wineId)
     {
@@ -440,7 +442,9 @@ public partial class WineEditorViewModel(
 
         try
         {
-            var response = await _wineApiClient.GetWineByIdAsync(wineId.Value);
+            var response = await _wineApiClient
+                .GetWineByIdAsync(wineId.Value);
+
             Wine? wine = response?.ToDomain();
 
             if (wine is null)
@@ -557,6 +561,7 @@ public partial class WineEditorViewModel(
                     ? null
                     : Path.GetFileName(SelectedImagePath);
 
+            // Update existing wine
             if (IsEditMode)
             {
                 WineName validatedName = new(WineName);
@@ -605,7 +610,8 @@ public partial class WineEditorViewModel(
             }
             else
             {
-                await _wineService.AddWineAsync(
+                // Create new wine through the Web API
+                await _wineApiClient.CreateWineAsync(
                     wineName: WineName,
                     wineDescription: WineDescription,
                     wineProducer: WineProducer,
@@ -627,6 +633,26 @@ public partial class WineEditorViewModel(
 
                 ShowSuccessMessage("Vinet har sparats!");
             }
+        }
+        catch (HttpRequestException exception)
+        {
+            ShowErrorMessage(exception.StatusCode switch
+            {
+                HttpStatusCode.BadRequest =>
+                    "Kontrollera vinets uppgifter och bildformat.",
+
+                HttpStatusCode.RequestEntityTooLarge =>
+                    "Bilden får vara högst 10 MB.",
+
+                _ =>
+                    "Kunde inte bekräfta att vinet sparades. " +
+                    "Kontrollera vinlistan innan du försöker igen."
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            ShowErrorMessage(
+                "Anropet avbröts. Kontrollera vinlistan innan du försöker igen.");
         }
         catch (InvalidDataException)
         {

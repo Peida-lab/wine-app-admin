@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
 using WineApp.Contracts.Wines;
+using WineApp.Domain.Wines.Enums;
 
 namespace WineApp.Presentation.Services.Api;
 
@@ -34,6 +37,87 @@ public sealed class WineApiClient(HttpClient httpClient)
         return await response.Content.ReadFromJsonAsync<WineResponse>()
             ?? throw new InvalidOperationException(
                 "API returned an empty response.");
+    }
+
+    // Create wine
+    public async Task CreateWineAsync(
+        string wineName,
+        string wineDescription,
+        string wineProducer,
+        string wineCountry,
+        string? wineRegion,
+        WineType wineType,
+        string? customWineType,
+        string wineGrape,
+        int wineYear,
+        decimal alcoholPercentage,
+        string? recommendedFood,
+        Stream? imageStream,
+        string? imageFileName,
+        bool isFineWine)
+    {
+        using var form = new MultipartFormDataContent();
+
+        // Add wine information
+        void AddField(string name, string? value)
+        {
+            if (value is not null)
+            {
+                form.Add(new StringContent(value), name);
+            }
+        }
+
+        AddField("WineName", wineName);
+        AddField("WineDescription", wineDescription);
+        AddField("WineProducer", wineProducer);
+        AddField("WineCountry", wineCountry);
+        AddField("WineRegion", wineRegion);
+        AddField("WineType", wineType.ToString());
+        AddField("CustomWineType", customWineType);
+        AddField("WineGrape", wineGrape);
+
+        AddField(
+            "WineYear",
+            wineYear.ToString(CultureInfo.InvariantCulture));
+
+        AddField(
+            "AlcoholPercentage",
+            alcoholPercentage.ToString(CultureInfo.CurrentCulture));
+
+        AddField("RecommendedFood", recommendedFood);
+        AddField("IsFineWine", isFineWine.ToString());
+
+        // Add optional image
+        if (imageStream is not null)
+        {
+            if (string.IsNullOrWhiteSpace(imageFileName))
+            {
+                throw new InvalidDataException(
+                    "Image file name is missing.");
+            }
+
+            if (imageStream.CanSeek &&
+                (imageStream.Length == 0 ||
+                 imageStream.Length > 10 * 1024 * 1024))
+            {
+                throw new InvalidDataException(
+                    "Invalid image size.");
+            }
+
+            var imageContent = new StreamContent(imageStream);
+
+            form.Add(
+                imageContent,
+                "Image",
+                imageFileName);
+        }
+
+        // Send request to the API
+        using var response = await httpClient.PostAsync(
+            "api/wines",
+            form);
+
+        response.EnsureSuccessStatusCode();
     }
 
     // Delete wine by ID
