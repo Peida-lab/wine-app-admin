@@ -78,8 +78,7 @@ public sealed class WineApiClient(HttpClient httpClient)
 
         AddField(
             "AlcoholPercentage",
-            alcoholPercentage.ToString(CultureInfo.CurrentCulture));
-
+            alcoholPercentage.ToString(CultureInfo.InvariantCulture));
         AddField("RecommendedFood", recommendedFood);
         AddField("IsFineWine", isFineWine.ToString());
 
