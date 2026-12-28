@@ -19,6 +19,10 @@ public partial class App : Microsoft.UI.Xaml.Application
     private readonly IServiceProvider _serviceProvider;
     private Window? _window;
 
+    // Shared HTTP client for API requests and images
+    internal HttpClient ApiHttpClient =>
+        _serviceProvider.GetRequiredService<HttpClient>();
+
     public App()
     {
         InitializeComponent();

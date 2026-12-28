@@ -1,10 +1,11 @@
-﻿
-using Microsoft.UI.Xaml;
+﻿using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using System;
+using System.Diagnostics;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Windows.Storage;
 using Windows.Storage.Streams;
@@ -26,6 +27,7 @@ public class WineImage : Grid
     };
 
     private int _loadVersion;
+    private CancellationTokenSource? _loadCancellation;
 
     public WineImage()
     {
@@ -37,12 +39,11 @@ public class WineImage : Grid
 
         _image.ImageFailed += (_, _) =>
         {
-            _image.Visibility = Visibility.Collapsed;
-            _placeholder.Visibility = Visibility.Visible;
+            ShowPlaceholder();
         };
     }
 
-    // Filename saved in wines.json
+    // Filename stored in the database
     public string? ImageReference
     {
         get => (string?)GetValue(ImageReferenceProperty);
@@ -92,81 +93,139 @@ public class WineImage : Grid
         RoutedEventArgs e)
     {
         _loadVersion++;
-        _image.Source = null;
+
+        CancelImageLoading();
+
+        ShowPlaceholder();
     }
 
+    // Cancel previous image request
+    private void CancelImageLoading()
+    {
+        _loadCancellation?.Cancel();
+        _loadCancellation?.Dispose();
+        _loadCancellation = null;
+    }
+
+    // Display placeholder
+    private void ShowPlaceholder()
+    {
+        _image.Source = null;
+        _image.Visibility = Visibility.Collapsed;
+        _placeholder.Visibility = Visibility.Visible;
+    }
+
+    // Load image from local preview or Web API
     private async Task LoadImageAsync()
     {
         int currentVersion = ++_loadVersion;
 
-        // Display placeholder until a valid image loads
-        _image.Source = null;
-        _image.Visibility = Visibility.Collapsed;
-        _placeholder.Visibility = Visibility.Visible;
+        CancelImageLoading();
 
-        string? imagePath = GetImagePath();
+        _loadCancellation = new CancellationTokenSource();
 
-        if (string.IsNullOrWhiteSpace(imagePath) ||
-            !File.Exists(imagePath))
-        {
-            return;
-        }
+        CancellationToken cancellationToken =
+            _loadCancellation.Token;
+
+        ShowPlaceholder();
+
+        string? selectedImagePath = SelectedImagePath;
+        string? imageReference = ImageReference;
 
         try
         {
-            StorageFile file =
-                await StorageFile.GetFileFromPathAsync(imagePath);
-
-            using IRandomAccessStream stream =
-                await file.OpenAsync(FileAccessMode.Read);
-
             BitmapImage bitmap = new()
             {
                 DecodePixelWidth = 500
             };
 
-            await bitmap.SetSourceAsync(stream);
+            // Preview a newly selected local image
+            if (!string.IsNullOrWhiteSpace(selectedImagePath))
+            {
+                if (!File.Exists(selectedImagePath))
+                    return;
 
-            // Prevent an old image from replacing a newer selection
-            if (!IsLoaded || currentVersion != _loadVersion)
+                StorageFile file =
+                    await StorageFile.GetFileFromPathAsync(
+                        selectedImagePath);
+
+                using IRandomAccessStream stream =
+                    await file.OpenAsync(FileAccessMode.Read);
+
+                await bitmap.SetSourceAsync(stream);
+            }
+
+            // Download a saved image from the Web API
+            else if (!string.IsNullOrWhiteSpace(imageReference))
+            {
+                if (!IsValidImageReference(imageReference))
+                    return;
+
+                var httpClient = ((App)App.Current).ApiHttpClient;
+
+                byte[] imageBytes =
+                    await httpClient.GetByteArrayAsync(
+                        $"api/images/{Uri.EscapeDataString(imageReference)}",
+                        cancellationToken);
+
+                cancellationToken.ThrowIfCancellationRequested();
+
+                using var memoryStream = new MemoryStream(imageBytes);
+
+                using IRandomAccessStream stream =
+                    memoryStream.AsRandomAccessStream();
+
+                await bitmap.SetSourceAsync(stream);
+            }
+            else
+            {
                 return;
+            }
+
+            // Prevent older requests from replacing newer images
+            if (!IsLoaded ||
+                currentVersion != _loadVersion ||
+                cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
 
             _image.Source = bitmap;
             _image.Visibility = Visibility.Visible;
             _placeholder.Visibility = Visibility.Collapsed;
         }
-        catch (Exception)
+        catch (OperationCanceledException)
         {
-            // Keep placeholder visible when image loading fails
+            // Image request was cancelled or timed out
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine(exception);
+
             if (currentVersion == _loadVersion)
             {
-                _image.Source = null;
-                _image.Visibility = Visibility.Collapsed;
-                _placeholder.Visibility = Visibility.Visible;
+                ShowPlaceholder();
             }
         }
     }
 
-    private string? GetImagePath()
+    // Validate image reference before sending the request
+    private static bool IsValidImageReference(string imageReference)
     {
-        // Preview a newly selected image first
-        if (!string.IsNullOrWhiteSpace(SelectedImagePath))
-            return SelectedImagePath;
+        if (imageReference.Length is not (36 or 37))
+            return false;
 
-        if (string.IsNullOrWhiteSpace(ImageReference))
-            return null;
+        if (!Guid.TryParseExact(
+            imageReference[..32],
+            "N",
+            out _))
+        {
+            return false;
+        }
 
-        // Image references must be filenames, not paths
-        string fileName = Path.GetFileName(ImageReference);
+        string extension =
+            Path.GetExtension(imageReference).ToLowerInvariant();
 
-        if (fileName != ImageReference)
-            return null;
-
-        return Path.Combine(
-            Environment.GetFolderPath(
-                Environment.SpecialFolder.LocalApplicationData),
-            "WineApp",
-            "images",
-            fileName);
+        return extension is ".jpg" or ".jpeg" or ".png";
     }
 }
