@@ -219,6 +219,85 @@ public class WinesApiTests
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    // DELETE
+
+    [Fact]
+    public async Task DeleteWine_ExistingWine_RemovesWineFromDatabase()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+        using var form = CreateWineForm();
+
+        using var createResponse = await client.PostAsync(
+            "/api/wines",
+            form);
+
+        Assert.Equal(
+            HttpStatusCode.Created,
+            createResponse.StatusCode);
+
+        var wines = await client.GetFromJsonAsync<List<WineResponse>>(
+            "/api/wines");
+
+        Assert.NotNull(wines);
+
+        var createdWine = Assert.Single(wines);
+
+        // Act
+        using var response = await client.DeleteAsync(
+            $"/api/wines/{createdWine.WineId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        using var getResponse = await client.GetAsync(
+            $"/api/wines/{createdWine.WineId}");
+
+        Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
+
+        var remainingWines = await client
+            .GetFromJsonAsync<List<WineResponse>>("/api/wines");
+
+        Assert.NotNull(remainingWines);
+        Assert.Empty(remainingWines);
+    }
+
+    [Fact]
+    public async Task DeleteWine_NonExistingWine_ReturnsNotFound()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+
+        var id = Guid.NewGuid();
+
+        // Act
+        using var response = await client.DeleteAsync(
+            $"/api/wines/{id}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task DeleteWine_EmptyId_ReturnsBadRequest()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+
+        // Act
+        using var response = await client.DeleteAsync(
+            $"/api/wines/{Guid.Empty}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     // TEST HELPERS
 
     private static HttpClient CreateClient(WineAppFactory factory)
