@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WineApp.Application.Images;
 using WineApp.Application.Wines.Interfaces;
+using WineApp.Infrastructure.Configuration;
 using WineApp.Infrastructure.Data;
 using WineApp.Infrastructure.Images;
 using WineApp.Infrastructure.Wines;
@@ -14,44 +15,45 @@ public static class InfrastructureRegistrationExtensions
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services)
     {
-        // Application data directory
-        string folderPath = Path.Combine(
-            Environment.GetFolderPath(
-                Environment.SpecialFolder.LocalApplicationData),
-            "WineApp");
-
-        Directory.CreateDirectory(folderPath);
-
-        // Database location
-        string databasePath = Path.Combine(
-            folderPath,
-            "wines.db");
-
-        // Image storage location
-        string imagesFolder = Path.Combine(
-            folderPath,
-            "images");
-
-        Directory.CreateDirectory(imagesFolder);
-
-        // SQLite connection string
-        string connectionString = new SqliteConnectionStringBuilder
-        {
-            DataSource = databasePath
-        }.ToString();
+        // Register storage paths
+        services.AddSingleton<WineStoragePaths>(
+            _ => new WineStoragePaths());
 
         // Register Entity Framework Core
-        services.AddDbContextFactory<WineDbContext>(options =>
-        {
-            options.UseSqlite(connectionString);
-        });
+        services.AddDbContextFactory<WineDbContext>(
+            (serviceProvider, options) =>
+            {
+                var storagePaths = serviceProvider
+                    .GetRequiredService<WineStoragePaths>();
+
+                Directory.CreateDirectory(
+                    storagePaths.RootFolder);
+
+                string connectionString =
+                    new SqliteConnectionStringBuilder
+                    {
+                        DataSource = storagePaths.DatabasePath
+                    }.ToString();
+
+                options.UseSqlite(connectionString);
+            });
 
         // Register wine repository
         services.AddSingleton<IWineRepository, SqliteWineRepository>();
 
         // Register image storage
         services.AddSingleton<IImageStorageService>(
-            _ => new LocalImageStorageService(imagesFolder));
+            serviceProvider =>
+            {
+                var storagePaths = serviceProvider
+                    .GetRequiredService<WineStoragePaths>();
+
+                Directory.CreateDirectory(
+                    storagePaths.ImagesFolder);
+
+                return new LocalImageStorageService(
+                    storagePaths.ImagesFolder);
+            });
 
         return services;
     }
