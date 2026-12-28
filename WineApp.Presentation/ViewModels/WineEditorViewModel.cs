@@ -103,6 +103,15 @@ public partial class WineEditorViewModel(
     // Editor state
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEditorEnabled))]
+    public partial bool IsBusy { get; set; }
+
+    [ObservableProperty]
+    public partial string LoadingMessage { get; set; } = string.Empty;
+
+    public bool IsEditorEnabled => !IsBusy;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PageTitle))]
     [NotifyPropertyChangedFor(nameof(SaveButtonText))]
     [NotifyPropertyChangedFor(nameof(CanRemoveSavedImage))]
@@ -144,6 +153,20 @@ public partial class WineEditorViewModel(
 
     public IReadOnlyList<WineType> WineTypes { get; } =
         Enum.GetValues<WineType>();
+
+    // Loading state management
+
+    private void StartLoading(string message)
+    {
+        LoadingMessage = message;
+        IsBusy = true;
+    }
+
+    private void StopLoading()
+    {
+        IsBusy = false;
+        LoadingMessage = string.Empty;
+    }
 
     // Status message handling
 
@@ -429,7 +452,25 @@ public partial class WineEditorViewModel(
 
     // Load wine from the Web API
 
+    // Load wine and manage editor state
     public async Task LoadWineAsync(Guid? wineId)
+    {
+        if (IsBusy)
+            return;
+
+        StartLoading("Hämtar vin...");
+
+        try
+        {
+            await LoadWineCoreAsync(wineId);
+        }
+        finally
+        {
+            StopLoading();
+        }
+    }
+
+    private async Task LoadWineCoreAsync(Guid? wineId)
     {
         _editingWine = null;
 
@@ -561,8 +602,26 @@ public partial class WineEditorViewModel(
     [RelayCommand]
     private async Task SaveWineAsync()
     {
-        if (IsRemovingImage)
+        if (IsBusy || IsRemovingImage)
             return;
+
+        StartLoading(
+            IsEditMode
+                ? "Sparar ändringar..."
+                : "Sparar vin...");
+
+        try
+        {
+            await SaveWineCoreAsync();
+        }
+        finally
+        {
+            StopLoading();
+        }
+    }
+
+    private async Task SaveWineCoreAsync()
+    {
 
         ClearStatusMessages();
 
