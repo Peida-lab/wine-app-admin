@@ -10,17 +10,15 @@ namespace WineApp.Test.Integration.Wines;
 
 public class WinesApiTests
 {
+    // GET ALL
+
     [Fact]
     public async Task GetAllWines_EmptyDatabase_ReturnsEmptyList()
     {
         // Arrange
         await using var factory = new WineAppFactory();
 
-        using var client = factory.CreateClient(
-            new WebApplicationFactoryClientOptions
-            {
-                BaseAddress = new Uri("https://localhost")
-            });
+        using var client = CreateClient(factory);
 
         // Verify isolated storage configuration
         var storagePaths = factory.Services
@@ -33,7 +31,7 @@ public class WinesApiTests
         Assert.True(File.Exists(storagePaths.DatabasePath));
 
         // Act
-        var response = await client.GetAsync("/api/wines");
+        using var response = await client.GetAsync("/api/wines");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -45,19 +43,132 @@ public class WinesApiTests
         Assert.Empty(wines);
     }
 
+    // POST
+
     [Fact]
     public async Task CreateWine_ValidRequest_SavesWineInDatabase()
     {
         // Arrange
         await using var factory = new WineAppFactory();
 
-        using var client = factory.CreateClient(
+        using var client = CreateClient(factory);
+        using var form = CreateWineForm();
+
+        // Act
+        using var createResponse = await client.PostAsync(
+            "/api/wines",
+            form);
+
+        // Assert
+        Assert.Equal(
+            HttpStatusCode.Created,
+            createResponse.StatusCode);
+
+        // Retrieve saved wines
+        using var getResponse = await client.GetAsync("/api/wines");
+
+        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+
+        var wines = await getResponse.Content
+            .ReadFromJsonAsync<List<WineResponse>>();
+
+        Assert.NotNull(wines);
+
+        var wine = Assert.Single(wines);
+
+        Assert.NotEqual(Guid.Empty, wine.WineId);
+        Assert.Equal("Barolo", wine.WineName);
+        Assert.Equal(
+            "A full-bodied Italian red wine.",
+            wine.WineDescription);
+        Assert.Equal("Marchesi di Barolo", wine.WineProducer);
+        Assert.Equal("Italy", wine.WineCountry);
+        Assert.Equal("Piedmont", wine.WineRegion);
+        Assert.Equal("Red", wine.WineType);
+        Assert.Equal("Nebbiolo", wine.WineGrape);
+        Assert.Equal(2020, wine.WineYear);
+        Assert.Equal(14.5m, wine.AlcoholPercentage);
+        Assert.Equal("Beef", wine.RecommendedFood);
+        Assert.True(wine.IsFineWine);
+        Assert.Null(wine.ImageReference);
+    }
+
+    // GET BY ID
+
+    [Fact]
+    public async Task GetWineById_NonExistingWine_ReturnsNotFound()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+
+        var id = Guid.NewGuid();
+
+        // Act
+        using var response = await client.GetAsync(
+            $"/api/wines/{id}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetWineById_ExistingWine_ReturnsCorrectWine()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+        using var form = CreateWineForm();
+
+        using var createResponse = await client.PostAsync(
+            "/api/wines",
+            form);
+
+        Assert.Equal(
+            HttpStatusCode.Created,
+            createResponse.StatusCode);
+
+        var wines = await client.GetFromJsonAsync<List<WineResponse>>(
+            "/api/wines");
+
+        Assert.NotNull(wines);
+
+        var createdWine = Assert.Single(wines);
+
+        // Act
+        using var response = await client.GetAsync(
+            $"/api/wines/{createdWine.WineId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var wine = await response.Content
+            .ReadFromJsonAsync<WineResponse>();
+
+        Assert.NotNull(wine);
+        Assert.Equal(createdWine.WineId, wine.WineId);
+        Assert.Equal("Barolo", wine.WineName);
+        Assert.Equal("Nebbiolo", wine.WineGrape);
+        Assert.Equal(14.5m, wine.AlcoholPercentage);
+        Assert.True(wine.IsFineWine);
+    }
+
+    // TEST HELPERS
+
+    private static HttpClient CreateClient(WineAppFactory factory)
+    {
+        return factory.CreateClient(
             new WebApplicationFactoryClientOptions
             {
                 BaseAddress = new Uri("https://localhost")
             });
+    }
 
-        using var form = new MultipartFormDataContent();
+    private static MultipartFormDataContent CreateWineForm()
+    {
+        var form = new MultipartFormDataContent();
 
         form.Add(new StringContent("Barolo"), "WineName");
 
@@ -75,41 +186,6 @@ public class WinesApiTests
         form.Add(new StringContent("Beef"), "RecommendedFood");
         form.Add(new StringContent("true"), "IsFineWine");
 
-        // Act - Create wine
-        using var createResponse = await client.PostAsync(
-            "/api/wines",
-            form);
-
-        // Assert - Creation succeeded
-        Assert.Equal(
-            HttpStatusCode.Created,
-            createResponse.StatusCode);
-
-        // Act - Retrieve saved wines
-        using var getResponse = await client.GetAsync("/api/wines");
-
-        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
-
-        var wines = await getResponse.Content
-            .ReadFromJsonAsync<List<WineResponse>>();
-
-        // Assert - Verify saved wine information
-        Assert.NotNull(wines);
-
-        var wine = Assert.Single(wines);
-
-        Assert.NotEqual(Guid.Empty, wine.WineId);
-        Assert.Equal("Barolo", wine.WineName);
-        Assert.Equal("A full-bodied Italian red wine.", wine.WineDescription);
-        Assert.Equal("Marchesi di Barolo", wine.WineProducer);
-        Assert.Equal("Italy", wine.WineCountry);
-        Assert.Equal("Piedmont", wine.WineRegion);
-        Assert.Equal("Red", wine.WineType);
-        Assert.Equal("Nebbiolo", wine.WineGrape);
-        Assert.Equal(2020, wine.WineYear);
-        Assert.Equal(14.5m, wine.AlcoholPercentage);
-        Assert.Equal("Beef", wine.RecommendedFood);
-        Assert.True(wine.IsFineWine);
-        Assert.Null(wine.ImageReference);
+        return form;
     }
 }
