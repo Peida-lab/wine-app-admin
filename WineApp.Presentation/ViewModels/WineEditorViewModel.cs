@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using WineApp.ApiClient;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
+using WineApp.Domain.Wines.ValueObjects;
 using WineApp.Presentation.Mappers;
 
 namespace WineApp.Presentation.ViewModels;
@@ -358,10 +359,13 @@ public partial class WineEditorViewModel(
         {
             AlcoholPercentageError = "Ange ett giltigt tal.";
         }
-        else if (percentage < 8 || percentage > 20)
+        else if (percentage < WinePercentage.MinPercentage ||
+                 percentage > WinePercentage.MaxPercentage)
         {
             AlcoholPercentageError =
-                "Alkoholhalten måste vara mellan 8 och 20 %.";
+                $"Alkoholhalten måste vara mellan " +
+                $"{WinePercentage.MinPercentage} och " +
+                $"{WinePercentage.MaxPercentage} %.";
         }
         else
         {

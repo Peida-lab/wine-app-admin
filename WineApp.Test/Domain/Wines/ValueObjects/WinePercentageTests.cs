@@ -4,68 +4,47 @@ namespace WineApp.Test.Domain.Wines.ValueObjects;
 
 public class WinePercentageTests
 {
-    [Fact]
-    public void Constructor_ShouldSetValue_WhenPercentageIsValid()
+    [Theory]
+    [InlineData(3)]
+    [InlineData(3.1)]
+    [InlineData(5)]
+    [InlineData(8)]
+    [InlineData(13.5)]
+    [InlineData(20)]
+    [InlineData(24.9)]
+    [InlineData(25)]
+    public void Constructor_ValidPercentage_SetsValue(
+        double input)
     {
         // Arrange
-        decimal percentage = 13.5m;
+        decimal percentage = (decimal)input;
 
         // Act
-        WinePercentage winePercentage = new(percentage);
+        var result = new WinePercentage(percentage);
 
         // Assert
-        Assert.Equal(percentage, winePercentage.Value);
+        Assert.Equal(percentage, result.Value);
     }
 
-    [Fact]
-    public void Constructor_ShouldAllowEightPercent()
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(2.9)]
+    [InlineData(25.1)]
+    [InlineData(30)]
+    [InlineData(100)]
+    public void Constructor_InvalidPercentage_ThrowsArgumentException(
+        double input)
     {
         // Arrange
-        decimal percentage = 8m;
-
-        // Act
-        WinePercentage winePercentage = new(percentage);
-
-        // Assert
-        Assert.Equal(percentage, winePercentage.Value);
-    }
-
-    [Fact]
-    public void Constructor_ShouldAllowTwentyPercent()
-    {
-        // Arrange
-        decimal percentage = 20m;
-
-        // Act
-        WinePercentage winePercentage = new(percentage);
-
-        // Assert
-        Assert.Equal(percentage, winePercentage.Value);
-    }
-
-    [Fact]
-    public void Constructor_ShouldThrowArgumentException_WhenPercentageIsBelowEight()
-    {
-        // Arrange
-        decimal percentage = 7.9m;
+        decimal percentage = (decimal)input;
 
         // Act
         Action action = () => new WinePercentage(percentage);
 
         // Assert
-        Assert.Throws<ArgumentException>(action);
-    }
+        var exception = Assert.Throws<ArgumentException>(action);
 
-    [Fact]
-    public void Constructor_ShouldThrowArgumentException_WhenPercentageIsAboveTwenty()
-    {
-        // Arrange
-        decimal percentage = 20.1m;
-
-        // Act
-        Action action = () => new WinePercentage(percentage);
-
-        // Assert
-        Assert.Throws<ArgumentException>(action);
+        Assert.Equal("value", exception.ParamName);
     }
 }
