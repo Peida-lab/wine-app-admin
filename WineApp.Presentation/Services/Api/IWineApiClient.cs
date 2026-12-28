@@ -31,4 +31,5 @@ public interface IWineApiClient
         bool isFineWine);
 
     Task DeleteWineAsync(Guid id);
+    Task RemoveWineImageAsync(Guid id);
 }

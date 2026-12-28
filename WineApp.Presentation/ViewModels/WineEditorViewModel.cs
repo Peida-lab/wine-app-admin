@@ -8,7 +8,6 @@ using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using WineApp.Application.Wines;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
 using WineApp.Presentation.Mappers;
@@ -17,11 +16,9 @@ using WineApp.Presentation.Services.Api;
 namespace WineApp.Presentation.ViewModels;
 
 public partial class WineEditorViewModel(
-    IWineService wineService,
     IWineApiClient wineApiClient)
     : ObservableObject
 {
-    private readonly IWineService _wineService = wineService;
     private readonly IWineApiClient _wineApiClient = wineApiClient;
 
     private Wine? _editingWine;
@@ -480,13 +477,23 @@ public partial class WineEditorViewModel(
 
             OnPropertyChanged(nameof(CanRemoveSavedImage));
         }
+        catch (HttpRequestException)
+        {
+            ShowErrorMessage(
+                "Det gick inte att hämta vinet från servern.");
+        }
+        catch (OperationCanceledException)
+        {
+            ShowErrorMessage(
+                "Servern tog för lång tid på sig att svara.");
+        }
         catch (Exception)
         {
             ShowErrorMessage("Det gick inte att hämta vinet.");
         }
     }
 
-    // Remove saved image
+    // Remove saved image through the Web API
 
     public async Task RemoveWineImageAsync()
     {
@@ -503,7 +510,7 @@ public partial class WineEditorViewModel(
 
         try
         {
-            await _wineService.RemoveWineImageAsync(
+            await _wineApiClient.RemoveWineImageAsync(
                 _editingWine.WineId);
 
             _editingWine.ImageReference = null;
@@ -514,6 +521,25 @@ public partial class WineEditorViewModel(
 
             ShowSuccessMessage(
                 "Bilden har tagits bort. Övriga ändringar är inte sparade.");
+        }
+        catch (HttpRequestException exception)
+        {
+            ShowErrorMessage(exception.StatusCode switch
+            {
+                HttpStatusCode.NotFound =>
+                    "Vinet kunde inte hittas.",
+
+                HttpStatusCode.BadRequest =>
+                    "Ogiltigt vin-ID.",
+
+                _ =>
+                    "Det gick inte att ta bort bilden från servern."
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            ShowErrorMessage(
+                "Servern tog för lång tid på sig att svara.");
         }
         catch (Exception)
         {

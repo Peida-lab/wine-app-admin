@@ -146,4 +146,13 @@ public sealed class WineApiClient(HttpClient httpClient)
 
         response.EnsureSuccessStatusCode();
     }
+
+    // Remove image from an existing wine
+    public async Task RemoveWineImageAsync(Guid id)
+    {
+        using var response = await httpClient.DeleteAsync(
+            $"api/wines/{id}/image");
+
+        response.EnsureSuccessStatusCode();
+    }
 }
