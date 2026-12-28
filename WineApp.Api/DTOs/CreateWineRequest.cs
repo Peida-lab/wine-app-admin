@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
+using WineApp.Api.ModelBinders;
 using WineApp.Domain.Wines.Enums;
 
 namespace WineApp.Api.DTOs;
@@ -32,6 +34,7 @@ public sealed class CreateWineRequest
     public int? WineYear { get; set; }
 
     [Required]
+    [ModelBinder(BinderType = typeof(DecimalModelBinder))]
     public decimal? AlcoholPercentage { get; set; }
 
     public string? RecommendedFood { get; set; }
