@@ -1,14 +1,15 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
+using WineApp.ApiClient;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
 using WineApp.Presentation.Mappers;
-using WineApp.ApiClient;
 
 namespace WineApp.Presentation.ViewModels;
 
@@ -32,14 +33,28 @@ public partial class HomePageViewModel(
     public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
+    public partial bool HasError { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasLoadedData { get; set; }
+
+    [ObservableProperty]
     public partial string? ErrorMessage { get; set; }
 
     public ObservableCollection<Wine> RecentWines { get; } = [];
 
+    // Load dashboard data from the Web API
+    [RelayCommand]
     public async Task LoadWinesAsync()
     {
+        if (IsLoading)
+            return;
+
         IsLoading = true;
+        HasError = false;
         ErrorMessage = null;
+
+        ClearDashboard();
 
         try
         {
@@ -61,34 +76,34 @@ public partial class HomePageViewModel(
             FineWines = wines.Count(wine =>
                 wine.IsFineWine);
 
-            // Refresh the five most recently registered wines
-            RecentWines.Clear();
-
+            // Display the five most recently registered wines
             foreach (var wine in wines.TakeLast(5).Reverse())
             {
                 RecentWines.Add(wine);
             }
+
+            HasLoadedData = true;
         }
         catch (HttpRequestException exception)
         {
             Debug.WriteLine(exception);
 
-            ErrorMessage =
-                "Det gick inte att hämta viner från servern.";
+            ShowError(
+                "Det gick inte att hämta viner från servern.");
         }
-        catch (TaskCanceledException exception)
+        catch (OperationCanceledException exception)
         {
             Debug.WriteLine(exception);
 
-            ErrorMessage =
-                "Servern tog för lång tid på sig att svara.";
+            ShowError(
+                "Servern tog för lång tid på sig att svara.");
         }
         catch (Exception exception)
         {
             Debug.WriteLine(exception);
 
-            ErrorMessage =
-                "Det gick inte att hämta vinerna.";
+            ShowError(
+                "Det gick inte att hämta vinerna.");
         }
         finally
         {
@@ -96,9 +111,34 @@ public partial class HomePageViewModel(
         }
     }
 
+    // Clear dashboard data
+    private void ClearDashboard()
+    {
+        HasLoadedData = false;
+
+        TotalWines = 0;
+        RedWines = 0;
+        WhiteWines = 0;
+        FineWines = 0;
+
+        RecentWines.Clear();
+    }
+
+    // Display error message
+    private void ShowError(string message)
+    {
+        ClearDashboard();
+
+        HasError = true;
+        ErrorMessage = message;
+    }
+
     // Delete a wine and refresh the dashboard
     public async Task DeleteWineAsync(Guid wineId)
     {
+        if (IsLoading)
+            return;
+
         ErrorMessage = null;
 
         try
