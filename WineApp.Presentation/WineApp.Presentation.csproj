@@ -8,14 +8,30 @@
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<Platforms>x86;x64;ARM64</Platforms>
 		<RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
-		<PublishProfile Condition="Exists('Properties\PublishProfiles\win-$(Platform).pubxml')">win-$(Platform).pubxml</PublishProfile>		<UseWinUI>true</UseWinUI>
+		<PublishProfile Condition="Exists('Properties\PublishProfiles\win-$(Platform).pubxml')">win-$(Platform).pubxml</PublishProfile>
+		<UseWinUI>true</UseWinUI>
 		<WinUISDKReferences>false</WinUISDKReferences>
 		<EnableMsixTooling>true</EnableMsixTooling>
 		<Nullable>enable</Nullable>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	</PropertyGroup>
 
-	<!-- XAML pages -->
+	<!-- NuGet packages -->
+	<ItemGroup>
+		<PackageReference Include="communitytoolkit.mvvm" Version="8.4.2" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+		<PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2705" />
+		<PackageReference Include="Microsoft.WindowsAppSDK" Version="2.5.1" />
+	</ItemGroup>
+
+	<!-- Project references -->
+	<ItemGroup>
+		<ProjectReference Include="..\WineApp.ApiClient\WineApp.ApiClient.csproj" />
+		<ProjectReference Include="..\WineApp.Contracts\WineApp.Contracts.csproj" />
+		<ProjectReference Include="..\WineApp.Domain\WineApp.Domain.csproj" />
+	</ItemGroup>
+
+	<!-- XAML pages and assets -->
 	<ItemGroup>
 		<None Remove="Assets\SmakPaperTexture.png" />
 		<None Remove="Assets\SmakPattern.png" />
@@ -32,7 +48,7 @@
 	<!-- Application images and assets -->
 	<ItemGroup>
 		<Content Include="Assets\SplashScreen.scale-200.png">
-		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
 		<Content Include="Assets\LockScreenLogo.scale-200.png" />
 		<Content Include="Assets\Square150x150Logo.scale-200.png" />
@@ -43,6 +59,46 @@
 
 		<!-- Smak logo -->
 		<Content Include="Assets\SmakLogoHighRes.png" />
+
+		<!-- Background textures -->
+		<Content Update="Assets\SmakPaperTexture.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+		<Content Update="Assets\SmakPattern.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
+	<!-- Compile XAML pages -->
+	<ItemGroup>
+		<Page Update="Pages\HomePage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
+		<Page Update="Pages\WinesPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
+		<Page Update="Pages\WineDetailsPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
+		<Page Update="Pages\WineEditorPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
+	</ItemGroup>
+
+	<!-- Compile resource dictionaries -->
+	<ItemGroup>
+		<Page Update="Styles\Buttons.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
+		<Page Update="Styles\Cards.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
+		<Page Update="Styles\Colors.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
+		<Page Update="Styles\Typography.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
 	</ItemGroup>
 
 	<!-- Application manifest -->
@@ -53,65 +109,6 @@
 	<!-- MSIX project capability -->
 	<ItemGroup Condition="'$(DisableMsixProjectCapabilityAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
 		<ProjectCapability Include="Msix" />
-	</ItemGroup>
-
-	<!-- NuGet packages -->
-	<ItemGroup>
-		<PackageReference Include="communitytoolkit.mvvm" Version="8.4.2" />
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
-		<PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2705" />
-		<PackageReference Include="Microsoft.WindowsAppSDK" Version="2.5.1" />
-	</ItemGroup>
-
-	<!-- Project references -->
-	<ItemGroup>
-		<ProjectReference Include="..\WineApp.ApiClient\WineApp.ApiClient.csproj" />
-		<ProjectReference Include="..\WineApp.Contracts\WineApp.Contracts.csproj" />
-		<ProjectReference Include="..\WineApp.Domain\WineApp.Domain.csproj" />
-	</ItemGroup>
-	<ItemGroup>
-	  <Content Update="Assets\SmakPaperTexture.png">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  </Content>
-	  <Content Update="Assets\SmakPattern.png">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  </Content>
-	</ItemGroup>
-	<ItemGroup>
-	  <Page Update="Styles\Typography.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </Page>
-	</ItemGroup>
-	<ItemGroup>
-	  <Page Update="Styles\Cards.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </Page>
-	</ItemGroup>
-	<ItemGroup>
-	  <Page Update="Styles\Buttons.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </Page>
-	</ItemGroup>
-
-	<!-- Compile XAML pages -->
-	<ItemGroup>
-		<Page Update="Pages\WineDetailsPage.xaml">
-			<Generator>MSBuild:Compile</Generator>
-		</Page>
-		<Page Update="Pages\HomePage.xaml">
-			<Generator>MSBuild:Compile</Generator>
-		</Page>
-		<Page Update="Pages\WinesPage.xaml">
-			<Generator>MSBuild:Compile</Generator>
-		</Page>
-		<Page Update="Pages\WineEditorPage.xaml">
-			<Generator>MSBuild:Compile</Generator>
-		</Page>
-	</ItemGroup>
-	<ItemGroup>
-	  <Page Update="Styles\Colors.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </Page>
 	</ItemGroup>
 
 	<!-- Package and publish -->
