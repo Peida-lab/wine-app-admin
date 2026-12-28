@@ -678,6 +678,104 @@ public class WinesApiTests
 
         Assert.Equal(imageBytes, savedBytes);
     }
+
+    // IMAGE DELETE
+
+    [Fact]
+    public async Task DeleteWineImage_ExistingImage_RemovesImageAndPreservesWine()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+        using var form = CreateWineForm();
+
+        byte[] imageBytes = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=");
+
+        using var imageContent = new ByteArrayContent(imageBytes);
+
+        imageContent.Headers.ContentType =
+            new System.Net.Http.Headers.MediaTypeHeaderValue(
+                "image/png");
+
+        form.Add(imageContent, "Image", "wine.png");
+
+        using var createResponse = await client.PostAsync(
+            "/api/wines",
+            form);
+
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+
+        var wines = await client.GetFromJsonAsync<List<WineResponse>>(
+            "/api/wines");
+
+        Assert.NotNull(wines);
+
+        var createdWine = Assert.Single(wines);
+
+        Assert.False(string.IsNullOrWhiteSpace(
+            createdWine.ImageReference));
+
+        var imagePath = Path.Combine(
+            factory.StoragePaths.ImagesFolder,
+            createdWine.ImageReference!);
+
+        Assert.True(File.Exists(imagePath));
+
+        // Act
+        using var response = await client.DeleteAsync(
+            $"/api/wines/{createdWine.WineId}/image");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        var updatedWine = await client.GetFromJsonAsync<WineResponse>(
+            $"/api/wines/{createdWine.WineId}");
+
+        Assert.NotNull(updatedWine);
+
+        Assert.Equal(createdWine.WineId, updatedWine.WineId);
+        Assert.Equal(createdWine.WineName, updatedWine.WineName);
+        Assert.Null(updatedWine.ImageReference);
+
+        Assert.False(File.Exists(imagePath));
+
+        Assert.Empty(
+            Directory.GetFiles(factory.StoragePaths.ImagesFolder));
+    }
+
+    [Fact]
+    public async Task DeleteWineImage_NonExistingWine_ReturnsNotFound()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+
+        // Act
+        using var response = await client.DeleteAsync(
+            $"/api/wines/{Guid.NewGuid()}/image");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task DeleteWineImage_EmptyId_ReturnsBadRequest()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+
+        // Act
+        using var response = await client.DeleteAsync(
+            $"/api/wines/{Guid.Empty}/image");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
     // TEST HELPERS
 
     private static HttpClient CreateClient(WineAppFactory factory)
