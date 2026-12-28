@@ -511,6 +511,97 @@ public class WinesApiTests
             Directory.GetFiles(factory.StoragePaths.ImagesFolder));
     }
 
+
+    // IMAGE UPDATE
+
+    [Fact]
+    public async Task UpdateWine_WithNewImage_ReplacesExistingImage()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory);
+        using var createForm = CreateWineForm();
+
+        byte[] imageBytes = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=");
+
+        using var originalImage = new ByteArrayContent(imageBytes);
+
+        originalImage.Headers.ContentType =
+            new System.Net.Http.Headers.MediaTypeHeaderValue(
+                "image/png");
+
+        createForm.Add(originalImage, "Image", "original.png");
+
+        using var createResponse = await client.PostAsync(
+            "/api/wines",
+            createForm);
+
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+
+        var wines = await client.GetFromJsonAsync<List<WineResponse>>(
+            "/api/wines");
+
+        Assert.NotNull(wines);
+
+        var createdWine = Assert.Single(wines);
+
+        Assert.False(string.IsNullOrWhiteSpace(
+            createdWine.ImageReference));
+
+        var oldImagePath = Path.Combine(
+            factory.StoragePaths.ImagesFolder,
+            createdWine.ImageReference!);
+
+        Assert.True(File.Exists(oldImagePath));
+
+        using var updateForm = CreateWineForm();
+
+        using var newImage = new ByteArrayContent(imageBytes);
+
+        newImage.Headers.ContentType =
+            new System.Net.Http.Headers.MediaTypeHeaderValue(
+                "image/png");
+
+        updateForm.Add(newImage, "Image", "replacement.png");
+
+        // Act
+        using var response = await client.PutAsync(
+            $"/api/wines/{createdWine.WineId}",
+            updateForm);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var updatedWine = await client.GetFromJsonAsync<WineResponse>(
+            $"/api/wines/{createdWine.WineId}");
+
+        Assert.NotNull(updatedWine);
+
+        Assert.Equal(createdWine.WineId, updatedWine.WineId);
+
+        Assert.False(string.IsNullOrWhiteSpace(
+            updatedWine.ImageReference));
+
+        Assert.NotEqual(
+            createdWine.ImageReference,
+            updatedWine.ImageReference);
+
+        var newImagePath = Path.Combine(
+            factory.StoragePaths.ImagesFolder,
+            updatedWine.ImageReference!);
+
+        Assert.True(File.Exists(newImagePath));
+        Assert.False(File.Exists(oldImagePath));
+
+        Assert.Single(
+            Directory.GetFiles(factory.StoragePaths.ImagesFolder));
+
+        var savedBytes = await File.ReadAllBytesAsync(newImagePath);
+
+        Assert.Equal(imageBytes, savedBytes);
+    }
     // TEST HELPERS
 
     private static HttpClient CreateClient(WineAppFactory factory)
