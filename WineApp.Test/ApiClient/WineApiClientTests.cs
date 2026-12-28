@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
 using WineApp.ApiClient;
+using WineApp.ApiClient.Requests;
 using WineApp.Contracts.Wines;
 using WineApp.Domain.Wines.Enums;
 
@@ -173,9 +174,9 @@ public class WineApiClientTests
             var form = Assert.IsType<MultipartFormDataContent>(
                 request.Content);
 
-            var image = Assert.Single(form.Where(field =>
+            var image = Assert.Single(form, field =>
                 field.Headers.ContentDisposition?.Name?.Trim('"')
-                    == "Image"));
+                == "Image");
 
             Assert.Equal(
                 "wine.jpg",
@@ -479,28 +480,33 @@ public class WineApiClientTests
     }
 
     private static Task<WineResponse?> SaveTestWineAsync(
-        WineApiClient client,
-        Guid? wineId = null,
-        Stream? imageStream = null,
-        string? imageFileName = null)
+    WineApiClient client,
+    Guid? wineId = null,
+    Stream? imageStream = null,
+    string? imageFileName = null)
     {
-        return client.SaveWineAsync(
-            wineId: wineId,
-            wineName: "Barolo",
-            wineDescription: "A full-bodied Italian red wine.",
-            wineProducer: "Marchesi di Barolo",
-            wineCountry: "Italy",
-            wineRegion: "Piedmont",
-            wineType: WineType.Red,
-            customWineType: null,
-            wineGrape: "Nebbiolo",
-            wineYear: 2020,
-            alcoholPercentage: 14.5m,
-            recommendedFood: "Beef",
-            imageStream: imageStream,
-            imageFileName: imageFileName,
-            isFineWine: true);
+        var request = new SaveWineRequest
+        {
+            WineId = wineId,
+            WineName = "Barolo",
+            WineDescription = "A full-bodied Italian red wine.",
+            WineProducer = "Marchesi di Barolo",
+            WineCountry = "Italy",
+            WineRegion = "Piedmont",
+            WineType = WineType.Red,
+            CustomWineType = null,
+            WineGrape = "Nebbiolo",
+            WineYear = 2020,
+            AlcoholPercentage = 14.5m,
+            RecommendedFood = "Beef",
+            ImageStream = imageStream,
+            ImageFileName = imageFileName,
+            IsFineWine = true
+        };
+
+        return client.SaveWineAsync(request);
     }
+
 
     // Simulate HTTP responses without a running API
 

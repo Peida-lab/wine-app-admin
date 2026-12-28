@@ -1,8 +1,8 @@
 ﻿using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
+using WineApp.ApiClient.Requests;
 using WineApp.Contracts.Wines;
-using WineApp.Domain.Wines.Enums;
 
 namespace WineApp.ApiClient;
 
@@ -36,22 +36,10 @@ public sealed class WineApiClient(HttpClient httpClient)
 
     // Create or update wine
     public async Task<WineResponse?> SaveWineAsync(
-        Guid? wineId,
-        string wineName,
-        string wineDescription,
-        string wineProducer,
-        string wineCountry,
-        string? wineRegion,
-        WineType wineType,
-        string? customWineType,
-        string wineGrape,
-        int wineYear,
-        decimal alcoholPercentage,
-        string? recommendedFood,
-        Stream? imageStream,
-        string? imageFileName,
-        bool isFineWine)
+        SaveWineRequest request)
     {
+        ArgumentNullException.ThrowIfNull(request);
+
         using var form = new MultipartFormDataContent();
 
         // Add wine information
@@ -63,55 +51,57 @@ public sealed class WineApiClient(HttpClient httpClient)
             }
         }
 
-        AddField("WineName", wineName);
-        AddField("WineDescription", wineDescription);
-        AddField("WineProducer", wineProducer);
-        AddField("WineCountry", wineCountry);
-        AddField("WineRegion", wineRegion);
-        AddField("WineType", wineType.ToString());
-        AddField("CustomWineType", customWineType);
-        AddField("WineGrape", wineGrape);
+        AddField("WineName", request.WineName);
+        AddField("WineDescription", request.WineDescription);
+        AddField("WineProducer", request.WineProducer);
+        AddField("WineCountry", request.WineCountry);
+        AddField("WineRegion", request.WineRegion);
+        AddField("WineType", request.WineType.ToString());
+        AddField("CustomWineType", request.CustomWineType);
+        AddField("WineGrape", request.WineGrape);
 
         AddField(
             "WineYear",
-            wineYear.ToString(CultureInfo.InvariantCulture));
+            request.WineYear.ToString(CultureInfo.InvariantCulture));
 
         AddField(
             "AlcoholPercentage",
-            alcoholPercentage.ToString(CultureInfo.InvariantCulture));
-        AddField("RecommendedFood", recommendedFood);
-        AddField("IsFineWine", isFineWine.ToString());
+            request.AlcoholPercentage.ToString(
+                CultureInfo.InvariantCulture));
+
+        AddField("RecommendedFood", request.RecommendedFood);
+        AddField("IsFineWine", request.IsFineWine.ToString());
 
         // Add optional image
-        if (imageStream is not null)
+        if (request.ImageStream is not null)
         {
-            if (string.IsNullOrWhiteSpace(imageFileName))
+            if (string.IsNullOrWhiteSpace(request.ImageFileName))
             {
                 throw new InvalidDataException(
                     "Image file name is missing.");
             }
 
-            if (imageStream.CanSeek &&
-                (imageStream.Length == 0 ||
-                 imageStream.Length > 10 * 1024 * 1024))
+            if (request.ImageStream.CanSeek &&
+                (request.ImageStream.Length == 0 ||
+                 request.ImageStream.Length > 10 * 1024 * 1024))
             {
                 throw new InvalidDataException(
                     "Invalid image size.");
             }
 
-            var imageContent = new StreamContent(imageStream);
+            var imageContent = new StreamContent(request.ImageStream);
 
             form.Add(
                 imageContent,
                 "Image",
-                imageFileName);
+                request.ImageFileName);
         }
 
         // Update existing wine
-        if (wineId.HasValue)
+        if (request.WineId.HasValue)
         {
             using var response = await httpClient.PutAsync(
-                $"api/wines/{wineId.Value}",
+                $"api/wines/{request.WineId.Value}",
                 form);
 
             response.EnsureSuccessStatusCode();

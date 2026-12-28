@@ -1,5 +1,5 @@
-﻿using WineApp.Contracts.Wines;
-using WineApp.Domain.Wines.Enums;
+﻿using WineApp.ApiClient.Requests;
+using WineApp.Contracts.Wines;
 
 namespace WineApp.ApiClient;
 
@@ -9,23 +9,9 @@ public interface IWineApiClient
 
     Task<WineResponse?> GetWineByIdAsync(Guid id);
 
-    Task<WineResponse?> SaveWineAsync(
-        Guid? wineId,
-        string wineName,
-        string wineDescription,
-        string wineProducer,
-        string wineCountry,
-        string? wineRegion,
-        WineType wineType,
-        string? customWineType,
-        string wineGrape,
-        int wineYear,
-        decimal alcoholPercentage,
-        string? recommendedFood,
-        Stream? imageStream,
-        string? imageFileName,
-        bool isFineWine);
+    Task<WineResponse?> SaveWineAsync(SaveWineRequest request);
 
     Task DeleteWineAsync(Guid id);
+
     Task RemoveWineImageAsync(Guid id);
 }

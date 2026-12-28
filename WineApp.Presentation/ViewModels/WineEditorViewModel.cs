@@ -9,6 +9,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using WineApp.ApiClient;
+using WineApp.ApiClient.Requests;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
 using WineApp.Domain.Wines.ValueObjects;
@@ -591,24 +592,28 @@ public partial class WineEditorViewModel(
                     : Path.GetFileName(SelectedImagePath);
 
             // Create or update wine through the API
-            var response = await _wineApiClient.SaveWineAsync(
-                wineId: IsEditMode ? _editingWine!.WineId : null,
-                wineName: WineName,
-                wineDescription: WineDescription,
-                wineProducer: WineProducer,
-                wineCountry: WineCountry,
-                wineRegion: WineRegion,
-                wineType: SelectedWineType,
-                customWineType: IsCustomWineTypeVisible
-                    ? CustomWineType
-                    : null,
-                wineGrape: WineGrape,
-                wineYear: year,
-                alcoholPercentage: percentage,
-                recommendedFood: RecommendedFood,
-                imageStream: imageStream,
-                imageFileName: imageFileName,
-                isFineWine: IsFineWine);
+            var request = new SaveWineRequest
+            {
+                WineId = IsEditMode ? _editingWine!.WineId : null,
+                WineName = WineName,
+                WineDescription = WineDescription,
+                WineProducer = WineProducer,
+                WineCountry = WineCountry,
+                WineRegion = WineRegion,
+                WineType = SelectedWineType,
+                CustomWineType = IsCustomWineTypeVisible
+                ? CustomWineType
+                : null,
+                WineGrape = WineGrape,
+                WineYear = year,
+                AlcoholPercentage = percentage,
+                RecommendedFood = RecommendedFood,
+                ImageStream = imageStream,
+                ImageFileName = imageFileName,
+                IsFineWine = IsFineWine
+            };
+
+            var response = await _wineApiClient.SaveWineAsync(request);
 
             // Update existing wine
             if (IsEditMode)
