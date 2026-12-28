@@ -66,9 +66,9 @@
 
 	<!-- Project references -->
 	<ItemGroup>
-		<ProjectReference Include="..\WineApp.Application\WineApp.Application.csproj" />
+		<ProjectReference Include="..\WineApp.ApiClient\WineApp.ApiClient.csproj" />
+		<ProjectReference Include="..\WineApp.Contracts\WineApp.Contracts.csproj" />
 		<ProjectReference Include="..\WineApp.Domain\WineApp.Domain.csproj" />
-		<ProjectReference Include="..\WineApp.Infrastructure\WineApp.Infrastructure.csproj" />
 	</ItemGroup>
 	<ItemGroup>
 	  <Content Update="Assets\SmakPaperTexture.png">

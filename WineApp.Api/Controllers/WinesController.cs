@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using WineApp.Api.DTOs;
 using WineApp.Application.Wines;
+using WineApp.Contracts.Wines;
 using WineApp.Domain.Wines.Models;
 
 namespace WineApp.Api.Controllers;
@@ -200,6 +201,33 @@ public class WinesController(IWineService wineService) : ControllerBase
         }
 
         await wineService.DeleteWineAsync(id);
+
+        return NoContent();
+    }
+
+    // DELETE: api/wines/{id}/image
+    [HttpDelete("{id:guid}/image")]
+    public async Task<IActionResult> DeleteWineImage(Guid id)
+    {
+        if (id == Guid.Empty)
+        {
+            return BadRequest(new
+            {
+                message = "Ogiltigt vin-ID."
+            });
+        }
+
+        var wine = await wineService.GetWineByIdAsync(id);
+
+        if (wine is null)
+        {
+            return NotFound(new
+            {
+                message = "Vinet hittades inte."
+            });
+        }
+
+        await wineService.RemoveWineImageAsync(id);
 
         return NoContent();
     }

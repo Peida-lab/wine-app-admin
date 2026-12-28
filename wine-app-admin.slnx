@@ -5,7 +5,9 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="WineApp.Api/WineApp.Api.csproj" Id="94b58d1b-931d-4369-951c-87a87c6bb3b4" />
+  <Project Path="WineApp.ApiClient/WineApp.ApiClient.csproj" Id="8b153739-4c6b-4fdf-969a-98265809fffc" />
   <Project Path="WineApp.Application/WineApp.Application.csproj" />
+  <Project Path="WineApp.Contracts/WineApp.Contracts.csproj" Id="c5465922-436c-4238-adc1-bc14389c4431" />
   <Project Path="WineApp.Domain/WineApp.Domain.csproj" />
   <Project Path="WineApp.Infrastructure/WineApp.Infrastructure.csproj" />
   <Project Path="WineApp.Presentation/WineApp.Presentation.csproj">

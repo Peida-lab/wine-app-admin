@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using WineApp.Api.Controllers;
-
 namespace WineApp.Test.Api.Controllers;
 
 public class ImagesControllerTests

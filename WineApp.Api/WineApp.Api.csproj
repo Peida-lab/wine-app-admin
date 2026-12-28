@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WineApp.Application\WineApp.Application.csproj" />
+    <ProjectReference Include="..\WineApp.Contracts\WineApp.Contracts.csproj" />
     <ProjectReference Include="..\WineApp.Domain\WineApp.Domain.csproj" />
     <ProjectReference Include="..\WineApp.Infrastructure\WineApp.Infrastructure.csproj" />
   </ItemGroup>

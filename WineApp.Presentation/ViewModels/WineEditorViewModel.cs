@@ -4,20 +4,22 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using WineApp.Application.Wines;
+using WineApp.ApiClient;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
-using WineApp.Domain.Wines.ValueObjects;
+using WineApp.Presentation.Mappers;
 
 namespace WineApp.Presentation.ViewModels;
 
 public partial class WineEditorViewModel(
-    IWineService wineService)
+    IWineApiClient wineApiClient)
     : ObservableObject
 {
-    private readonly IWineService _wineService = wineService;
+    private readonly IWineApiClient _wineApiClient = wineApiClient;
 
     private Wine? _editingWine;
     private bool _validationEnabled;
@@ -420,7 +422,7 @@ public partial class WineEditorViewModel(
         SelectedImageName = Path.GetFileName(filePath);
     }
 
-    // Load wine
+    // Load wine from the Web API
 
     public async Task LoadWineAsync(Guid? wineId)
     {
@@ -436,8 +438,10 @@ public partial class WineEditorViewModel(
 
         try
         {
-            Wine? wine =
-                await _wineService.GetWineByIdAsync(wineId.Value);
+            var response = await _wineApiClient
+                .GetWineByIdAsync(wineId.Value);
+
+            Wine? wine = response?.ToDomain();
 
             if (wine is null)
             {
@@ -473,13 +477,23 @@ public partial class WineEditorViewModel(
 
             OnPropertyChanged(nameof(CanRemoveSavedImage));
         }
+        catch (HttpRequestException)
+        {
+            ShowErrorMessage(
+                "Det gick inte att hämta vinet från servern.");
+        }
+        catch (OperationCanceledException)
+        {
+            ShowErrorMessage(
+                "Servern tog för lång tid på sig att svara.");
+        }
         catch (Exception)
         {
             ShowErrorMessage("Det gick inte att hämta vinet.");
         }
     }
 
-    // Remove saved image
+    // Remove saved image through the Web API
 
     public async Task RemoveWineImageAsync()
     {
@@ -496,7 +510,7 @@ public partial class WineEditorViewModel(
 
         try
         {
-            await _wineService.RemoveWineImageAsync(
+            await _wineApiClient.RemoveWineImageAsync(
                 _editingWine.WineId);
 
             _editingWine.ImageReference = null;
@@ -508,6 +522,25 @@ public partial class WineEditorViewModel(
             ShowSuccessMessage(
                 "Bilden har tagits bort. Övriga ändringar är inte sparade.");
         }
+        catch (HttpRequestException exception)
+        {
+            ShowErrorMessage(exception.StatusCode switch
+            {
+                HttpStatusCode.NotFound =>
+                    "Vinet kunde inte hittas.",
+
+                HttpStatusCode.BadRequest =>
+                    "Ogiltigt vin-ID.",
+
+                _ =>
+                    "Det gick inte att ta bort bilden från servern."
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            ShowErrorMessage(
+                "Servern tog för lång tid på sig att svara.");
+        }
         catch (Exception)
         {
             ShowErrorMessage("Det gick inte att ta bort bilden.");
@@ -518,7 +551,7 @@ public partial class WineEditorViewModel(
         }
     }
 
-    // Save wine
+    // Save wine through the Web API
 
     [RelayCommand]
     private async Task SaveWineAsync()
@@ -553,47 +586,48 @@ public partial class WineEditorViewModel(
                     ? null
                     : Path.GetFileName(SelectedImagePath);
 
+            // Create or update wine through the API
+            var response = await _wineApiClient.SaveWineAsync(
+                wineId: IsEditMode ? _editingWine!.WineId : null,
+                wineName: WineName,
+                wineDescription: WineDescription,
+                wineProducer: WineProducer,
+                wineCountry: WineCountry,
+                wineRegion: WineRegion,
+                wineType: SelectedWineType,
+                customWineType: IsCustomWineTypeVisible
+                    ? CustomWineType
+                    : null,
+                wineGrape: WineGrape,
+                wineYear: year,
+                alcoholPercentage: percentage,
+                recommendedFood: RecommendedFood,
+                imageStream: imageStream,
+                imageFileName: imageFileName,
+                isFineWine: IsFineWine);
+
+            // Update existing wine
             if (IsEditMode)
             {
-                WineName validatedName = new(WineName);
-                WineDescription validatedDescription = new(WineDescription);
-                WineProducer validatedProducer = new(WineProducer);
-                WineCountry validatedCountry = new(WineCountry);
-                WineGrape validatedGrape = new(WineGrape);
-                WineYear validatedYear = new(year);
-                WinePercentage validatedPercentage = new(percentage);
+                if (response is null)
+                {
+                    ShowErrorMessage(
+                        "Servern returnerade ingen vininformation.");
 
-                Wine wine = _editingWine!;
+                    return;
+                }
 
-                wine.WineName = validatedName;
-                wine.WineDescription = validatedDescription;
-                wine.WineProducer = validatedProducer;
-                wine.WineCountry = validatedCountry;
-                wine.WineRegion = WineRegion;
-                wine.WineType = SelectedWineType;
+                _editingWine = response.ToDomain();
 
-                wine.CustomWineType = IsCustomWineTypeVisible
-                    ? CustomWineType
-                    : null;
-
-                wine.WineGrape = validatedGrape;
-                wine.WineYear = validatedYear;
-                wine.AlcoholPercentage = validatedPercentage;
-                wine.RecommendedFood = RecommendedFood;
-                wine.IsFineWine = IsFineWine;
-
-                await _wineService.UpdateWineAsync(
-                    wine,
-                    imageStream: imageStream,
-                    imageFileName: imageFileName);
-
-                CurrentImageReference = wine.ImageReference;
+                CurrentImageReference = _editingWine.ImageReference;
                 SelectedImagePath = null;
 
                 SelectedImageName =
-                    string.IsNullOrWhiteSpace(wine.ImageReference)
+                    string.IsNullOrWhiteSpace(CurrentImageReference)
                         ? "Ingen bild vald"
                         : "Bild sparad – välj en ny bild för att ersätta";
+
+                OnPropertyChanged(nameof(CanRemoveSavedImage));
 
                 ClearValidationErrors();
 
@@ -601,28 +635,34 @@ public partial class WineEditorViewModel(
             }
             else
             {
-                await _wineService.AddWineAsync(
-                    wineName: WineName,
-                    wineDescription: WineDescription,
-                    wineProducer: WineProducer,
-                    wineCountry: WineCountry,
-                    wineRegion: WineRegion,
-                    wineType: SelectedWineType,
-                    customWineType: IsCustomWineTypeVisible
-                        ? CustomWineType
-                        : null,
-                    wineGrape: WineGrape,
-                    wineYear: year,
-                    alcoholPercentage: percentage,
-                    recommendedFood: RecommendedFood,
-                    imageStream: imageStream,
-                    imageFileName: imageFileName,
-                    isFineWine: IsFineWine);
-
+                // New wine successfully created
                 ResetForm();
 
                 ShowSuccessMessage("Vinet har sparats!");
             }
+        }
+        catch (HttpRequestException exception)
+        {
+            ShowErrorMessage(exception.StatusCode switch
+            {
+                HttpStatusCode.BadRequest =>
+                    "Kontrollera vinets uppgifter och bildformat.",
+
+                HttpStatusCode.NotFound =>
+                    "Vinet kunde inte hittas.",
+
+                HttpStatusCode.RequestEntityTooLarge =>
+                    "Bilden får vara högst 10 MB.",
+
+                _ =>
+                    "Kunde inte bekräfta att vinet sparades. " +
+                    "Kontrollera vinlistan innan du försöker igen."
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            ShowErrorMessage(
+                "Anropet avbröts. Kontrollera vinlistan innan du försöker igen.");
         }
         catch (InvalidDataException)
         {
@@ -637,7 +677,7 @@ public partial class WineEditorViewModel(
         catch (IOException)
         {
             ShowErrorMessage(
-                "Det gick inte att läsa eller spara bildfilen.");
+                "Det gick inte att läsa bildfilen.");
         }
         catch (Exception)
         {
