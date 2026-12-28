@@ -10,14 +10,18 @@ using WineApp.Application.Wines;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
 using WineApp.Domain.Wines.ValueObjects;
+using WineApp.Presentation.Mappers;
+using WineApp.Presentation.Services.Api;
 
 namespace WineApp.Presentation.ViewModels;
 
 public partial class WineEditorViewModel(
-    IWineService wineService)
+    IWineService wineService,
+    IWineApiClient wineApiClient)
     : ObservableObject
 {
     private readonly IWineService _wineService = wineService;
+    private readonly IWineApiClient _wineApiClient = wineApiClient;
 
     private Wine? _editingWine;
     private bool _validationEnabled;
@@ -436,8 +440,8 @@ public partial class WineEditorViewModel(
 
         try
         {
-            Wine? wine =
-                await _wineService.GetWineByIdAsync(wineId.Value);
+            var response = await _wineApiClient.GetWineByIdAsync(wineId.Value);
+            Wine? wine = response?.ToDomain();
 
             if (wine is null)
             {
