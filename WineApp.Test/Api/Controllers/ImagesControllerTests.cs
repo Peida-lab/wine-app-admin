@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
 using WineApp.Api.Controllers;
 using WineApp.Infrastructure.Configuration;
 
@@ -17,7 +18,9 @@ public class ImagesControllerTests
 
         var storagePaths = new WineStoragePaths(testFolder);
 
-        _controller = new ImagesController(storagePaths);
+        _controller = new ImagesController(
+            storagePaths,
+            NullLogger<ImagesController>.Instance);
     }
 
     [Theory]
