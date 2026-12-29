@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authentication;
 using WineApp.Api.Exceptions;
+using WineApp.Api.Security;
 using WineApp.Application;
 using WineApp.Infrastructure;
 using WineApp.Infrastructure.Data;
@@ -14,6 +16,17 @@ builder.Services.AddInfrastructure();
 // API services
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+
+// API security
+builder.Services.AddSingleton<ApiKeyValidator>();
+
+builder.Services
+    .AddAuthentication(ApiKeyAuthenticationHandler.SchemeName)
+    .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(
+        ApiKeyAuthenticationHandler.SchemeName,
+        options => { });
+
+builder.Services.AddAuthorization();
 
 // Global exception handling
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -35,6 +48,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Authentication and authorization
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using WineApp.Api.DTOs;
 using WineApp.Application.Wines;
 using WineApp.Contracts.Wines;
@@ -53,6 +54,7 @@ public class WinesController(
     }
 
     // POST: api/wines
+    [Authorize]
     [HttpPost]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(12 * 1024 * 1024)]
@@ -138,6 +140,7 @@ public class WinesController(
     }
 
     // PUT: api/wines/{id}
+    [Authorize]
     [HttpPut("{id:guid}")]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(12 * 1024 * 1024)]
@@ -243,6 +246,7 @@ public class WinesController(
     }
 
     // DELETE: api/wines/{id}
+    [Authorize]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteWine(Guid id)
     {
@@ -281,6 +285,7 @@ public class WinesController(
     }
 
     // DELETE: api/wines/{id}/image
+    [Authorize]
     [HttpDelete("{id:guid}/image")]
     public async Task<IActionResult> DeleteWineImage(Guid id)
     {

@@ -10,6 +10,132 @@ namespace WineApp.Test.Integration.Wines;
 
 public class WinesApiTests
 {
+
+    // API KEY AUTHENTICATION
+
+    [Fact]
+    public async Task GetAllWines_WithoutApiKey_ReturnsOk()
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory, includeApiKey: false);
+
+        // Act
+        using var response = await client.GetAsync("/api/wines");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("invalid-api-key")]
+    public async Task CreateWine_MissingOrInvalidApiKey_ReturnsUnauthorized(
+        string? apiKey)
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory, includeApiKey: false);
+
+        if (apiKey is not null)
+        {
+            client.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
+        }
+
+        using var form = CreateWineForm();
+
+        // Act
+        using var response = await client.PostAsync(
+            "/api/wines",
+            form);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("invalid-api-key")]
+    public async Task UpdateWine_MissingOrInvalidApiKey_ReturnsUnauthorized(
+        string? apiKey)
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory, includeApiKey: false);
+
+        if (apiKey is not null)
+        {
+            client.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
+        }
+
+        using var form = CreateWineForm();
+
+        var id = Guid.NewGuid();
+
+        // Act
+        using var response = await client.PutAsync(
+            $"/api/wines/{id}",
+            form);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("invalid-api-key")]
+    public async Task DeleteWine_MissingOrInvalidApiKey_ReturnsUnauthorized(
+        string? apiKey)
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory, includeApiKey: false);
+
+        if (apiKey is not null)
+        {
+            client.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
+        }
+
+        var id = Guid.NewGuid();
+
+        // Act
+        using var response = await client.DeleteAsync(
+            $"/api/wines/{id}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("invalid-api-key")]
+    public async Task DeleteWineImage_MissingOrInvalidApiKey_ReturnsUnauthorized(
+        string? apiKey)
+    {
+        // Arrange
+        await using var factory = new WineAppFactory();
+
+        using var client = CreateClient(factory, includeApiKey: false);
+
+        if (apiKey is not null)
+        {
+            client.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
+        }
+
+        var id = Guid.NewGuid();
+
+        // Act
+        using var response = await client.DeleteAsync(
+            $"/api/wines/{id}/image");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
     // GET ALL
 
     [Fact]
@@ -778,13 +904,24 @@ public class WinesApiTests
     }
     // TEST HELPERS
 
-    private static HttpClient CreateClient(WineAppFactory factory)
+    private static HttpClient CreateClient(
+    WineAppFactory factory,
+    bool includeApiKey = true)
     {
-        return factory.CreateClient(
+        var client = factory.CreateClient(
             new WebApplicationFactoryClientOptions
             {
                 BaseAddress = new Uri("https://localhost")
             });
+
+        if (includeApiKey)
+        {
+            client.DefaultRequestHeaders.Add(
+                "X-Api-Key",
+                WineAppFactory.TestApiKey);
+        }
+
+        return client;
     }
 
     private static MultipartFormDataContent CreateWineForm(

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using WineApp.Infrastructure.Configuration;
@@ -10,6 +11,8 @@ namespace WineApp.Test.Integration.Infrastructure;
 
 public sealed class WineAppFactory : WebApplicationFactory<Program>
 {
+    public const string TestApiKey = "wineapp-integration-test-key";
+
     private readonly string _testFolder;
 
     public WineStoragePaths StoragePaths { get; }
@@ -32,6 +35,16 @@ public sealed class WineAppFactory : WebApplicationFactory<Program>
     {
         // Use a dedicated test environment
         builder.UseEnvironment("Testing");
+
+        // Configure an isolated API key for integration tests
+        builder.ConfigureAppConfiguration((context, configuration) =>
+        {
+            configuration.AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["ApiSecurity:WriteApiKey"] = TestApiKey
+                });
+        });
 
         builder.ConfigureTestServices(services =>
         {
