@@ -5,8 +5,9 @@ namespace WineApp.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ImagesController(WineStoragePaths storagePaths)
-    : ControllerBase
+public class ImagesController(
+    WineStoragePaths storagePaths,
+    ILogger<ImagesController> logger) : ControllerBase
 {
     // GET: api/images/{fileName}
     [HttpGet("{fileName}")]
@@ -15,6 +16,9 @@ public class ImagesController(WineStoragePaths storagePaths)
         if (fileName.Length is not (36 or 37) ||
             !Guid.TryParseExact(fileName[..32], "N", out _))
         {
+            logger.LogWarning(
+                "Image request rejected due to invalid file name");
+
             return BadRequest(new
             {
                 message = "Ogiltigt filnamn."
@@ -30,6 +34,9 @@ public class ImagesController(WineStoragePaths storagePaths)
 
         if (contentType is null)
         {
+            logger.LogWarning(
+                "Image request rejected due to unsupported image format");
+
             return BadRequest(new
             {
                 message = "Ogiltigt bildformat."
@@ -42,11 +49,20 @@ public class ImagesController(WineStoragePaths storagePaths)
 
         if (!System.IO.File.Exists(filePath))
         {
+            logger.LogWarning(
+                "Image {FileName} was not found",
+                fileName);
+
             return NotFound(new
             {
                 message = "Bilden hittades inte."
             });
         }
+
+        logger.LogDebug(
+            "Serving image {FileName} with content type {ContentType}",
+            fileName,
+            contentType);
 
         return PhysicalFile(filePath, contentType);
     }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using WineApp.Api.Controllers;
 using WineApp.Api.DTOs;
@@ -7,7 +8,6 @@ using WineApp.Application.Wines;
 using WineApp.Contracts.Wines;
 using WineApp.Domain.Wines.Enums;
 using WineApp.Domain.Wines.Models;
-
 namespace WineApp.Test.Api.Controllers;
 
 public class WinesControllerTests
@@ -18,7 +18,10 @@ public class WinesControllerTests
     public WinesControllerTests()
     {
         _wineServiceMock = new Mock<IWineService>();
-        _controller = new WinesController(_wineServiceMock.Object);
+
+        _controller = new WinesController(
+            _wineServiceMock.Object,
+            NullLogger<WinesController>.Instance);
     }
 
     // GET ALL

@@ -8,7 +8,9 @@ namespace WineApp.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class WinesController(IWineService wineService) : ControllerBase
+public class WinesController(
+    IWineService wineService,
+    ILogger<WinesController> logger) : ControllerBase
 {
     // GET: api/wines
     [HttpGet]
@@ -16,7 +18,13 @@ public class WinesController(IWineService wineService) : ControllerBase
     {
         var wines = await wineService.GetAllWinesAsync();
 
-        return Ok(wines.Select(MapToResponse).ToList());
+        var response = wines.Select(MapToResponse).ToList();
+
+        logger.LogInformation(
+            "Retrieved {WineCount} wines",
+            response.Count);
+
+        return Ok(response);
     }
 
     // GET: api/wines/{id}
@@ -27,11 +35,19 @@ public class WinesController(IWineService wineService) : ControllerBase
 
         if (wine is null)
         {
+            logger.LogWarning(
+                "Wine with ID {WineId} was not found",
+                id);
+
             return NotFound(new
             {
                 message = "Vinet hittades inte."
             });
         }
+
+        logger.LogInformation(
+            "Retrieved wine with ID {WineId}",
+            id);
 
         return Ok(MapToResponse(wine));
     }
@@ -45,6 +61,9 @@ public class WinesController(IWineService wineService) : ControllerBase
     {
         if (request.Image is { Length: 0 })
         {
+            logger.LogWarning(
+                "Wine creation rejected because the image file was empty");
+
             return BadRequest(new
             {
                 message = "Bildfilen är tom."
@@ -53,6 +72,10 @@ public class WinesController(IWineService wineService) : ControllerBase
 
         if (request.Image is { Length: > 10 * 1024 * 1024 })
         {
+            logger.LogWarning(
+                "Wine creation rejected because image size of {ImageSizeBytes} bytes exceeded the limit",
+                request.Image.Length);
+
             return BadRequest(new
             {
                 message = "Bilden får vara högst 10 MB."
@@ -80,6 +103,11 @@ public class WinesController(IWineService wineService) : ControllerBase
                 imageFileName: request.Image?.FileName,
                 isFineWine: request.IsFineWine);
 
+            logger.LogInformation(
+                "Created wine {WineName} with image: {HasImage}",
+                request.WineName,
+                request.Image is not null);
+
             return StatusCode(StatusCodes.Status201Created, new
             {
                 message = "Vinet har sparats."
@@ -87,6 +115,10 @@ public class WinesController(IWineService wineService) : ControllerBase
         }
         catch (ArgumentException exception)
         {
+            logger.LogWarning(
+                "Wine creation rejected due to validation failure: {ValidationError}",
+                exception.Message);
+
             return BadRequest(new
             {
                 message = exception.Message
@@ -94,6 +126,10 @@ public class WinesController(IWineService wineService) : ControllerBase
         }
         catch (InvalidDataException exception)
         {
+            logger.LogWarning(
+                "Wine creation rejected due to invalid data: {ValidationError}",
+                exception.Message);
+
             return BadRequest(new
             {
                 message = exception.Message
@@ -113,6 +149,10 @@ public class WinesController(IWineService wineService) : ControllerBase
 
         if (wine is null)
         {
+            logger.LogWarning(
+                "Wine update rejected because wine with ID {WineId} was not found",
+                id);
+
             return NotFound(new
             {
                 message = "Vinet hittades inte."
@@ -121,6 +161,10 @@ public class WinesController(IWineService wineService) : ControllerBase
 
         if (request.Image is { Length: 0 })
         {
+            logger.LogWarning(
+                "Wine update rejected for {WineId} because the image file was empty",
+                id);
+
             return BadRequest(new
             {
                 message = "Bildfilen är tom."
@@ -129,6 +173,11 @@ public class WinesController(IWineService wineService) : ControllerBase
 
         if (request.Image is { Length: > 10 * 1024 * 1024 })
         {
+            logger.LogWarning(
+                "Wine update rejected for {WineId} because image size of {ImageSizeBytes} bytes exceeded the limit",
+                id,
+                request.Image.Length);
+
             return BadRequest(new
             {
                 message = "Bilden får vara högst 10 MB."
@@ -160,10 +209,20 @@ public class WinesController(IWineService wineService) : ControllerBase
                 imageStream,
                 request.Image?.FileName);
 
+            logger.LogInformation(
+                "Updated wine with ID {WineId}. New image provided: {HasNewImage}",
+                id,
+                request.Image is not null);
+
             return Ok(MapToResponse(wine));
         }
         catch (ArgumentException exception)
         {
+            logger.LogWarning(
+                "Wine update rejected for {WineId} due to validation failure: {ValidationError}",
+                id,
+                exception.Message);
+
             return BadRequest(new
             {
                 message = exception.Message
@@ -171,6 +230,11 @@ public class WinesController(IWineService wineService) : ControllerBase
         }
         catch (InvalidDataException exception)
         {
+            logger.LogWarning(
+                "Wine update rejected for {WineId} due to invalid data: {ValidationError}",
+                id,
+                exception.Message);
+
             return BadRequest(new
             {
                 message = exception.Message
@@ -184,6 +248,9 @@ public class WinesController(IWineService wineService) : ControllerBase
     {
         if (id == Guid.Empty)
         {
+            logger.LogWarning(
+                "Wine deletion rejected because an empty wine ID was provided");
+
             return BadRequest(new
             {
                 message = "Ogiltigt vin-ID."
@@ -194,6 +261,10 @@ public class WinesController(IWineService wineService) : ControllerBase
 
         if (wine is null)
         {
+            logger.LogWarning(
+                "Wine deletion rejected because wine with ID {WineId} was not found",
+                id);
+
             return NotFound(new
             {
                 message = "Vinet hittades inte."
@@ -201,6 +272,10 @@ public class WinesController(IWineService wineService) : ControllerBase
         }
 
         await wineService.DeleteWineAsync(id);
+
+        logger.LogInformation(
+            "Deleted wine with ID {WineId}",
+            id);
 
         return NoContent();
     }
@@ -211,6 +286,9 @@ public class WinesController(IWineService wineService) : ControllerBase
     {
         if (id == Guid.Empty)
         {
+            logger.LogWarning(
+                "Wine image deletion rejected because an empty wine ID was provided");
+
             return BadRequest(new
             {
                 message = "Ogiltigt vin-ID."
@@ -221,6 +299,10 @@ public class WinesController(IWineService wineService) : ControllerBase
 
         if (wine is null)
         {
+            logger.LogWarning(
+                "Wine image deletion rejected because wine with ID {WineId} was not found",
+                id);
+
             return NotFound(new
             {
                 message = "Vinet hittades inte."
@@ -228,6 +310,10 @@ public class WinesController(IWineService wineService) : ControllerBase
         }
 
         await wineService.RemoveWineImageAsync(id);
+
+        logger.LogInformation(
+            "Removed image from wine with ID {WineId}",
+            id);
 
         return NoContent();
     }
