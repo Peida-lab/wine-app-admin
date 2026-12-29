@@ -1,4 +1,5 @@
 using WineApp.Api.Exceptions;
+using WineApp.Api.Security;
 using WineApp.Application;
 using WineApp.Infrastructure;
 using WineApp.Infrastructure.Data;
@@ -14,6 +15,9 @@ builder.Services.AddInfrastructure();
 // API services
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+
+// API security
+builder.Services.AddSingleton<ApiKeyValidator>();
 
 // Global exception handling
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
