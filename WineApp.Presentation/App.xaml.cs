@@ -7,9 +7,11 @@ using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using WineApp.ApiClient;
+using WineApp.ApiClient.Handlers;
 using WineApp.Presentation.Configuration;
 using WineApp.Presentation.Navigation;
 using WineApp.Presentation.Pages;
+using WineApp.Presentation.Security;
 using WineApp.Presentation.ViewModels;
 
 namespace WineApp.Presentation;
@@ -39,12 +41,22 @@ public partial class App : Microsoft.UI.Xaml.Application
 
             services.AddSingleton(apiSettings);
 
-            // API client
-            services.AddSingleton<HttpClient>(_ => new HttpClient
+            // Retrieve API key from Windows Credential Manager
+            string apiKey = WindowsCredentialService.GetWriteApiKey();
+
+            var baseAddress = new Uri(apiSettings.BaseAddress);
+
+            // Configure API client with API key authentication
+            services.AddSingleton<HttpClient>(_ =>
             {
-                BaseAddress = new Uri(apiSettings.BaseAddress),
-                Timeout = TimeSpan.FromSeconds(
-                    apiSettings.TimeoutSeconds)
+                var handler = new ApiKeyHandler(apiKey, baseAddress);
+
+                return new HttpClient(handler)
+                {
+                    BaseAddress = baseAddress,
+                    Timeout = TimeSpan.FromSeconds(
+                        apiSettings.TimeoutSeconds)
+                };
             });
 
             services.AddSingleton<IWineApiClient, WineApiClient>();
@@ -55,7 +67,8 @@ public partial class App : Microsoft.UI.Xaml.Application
 
             _configurationError =
                 "Det gick inte att läsa API-konfigurationen.\n" +
-                "Kontrollera appsettings.json och starta om appen.";
+                "Kontrollera appsettings.json och API-nyckeln " +
+                "i Windows Credential Manager.";
 
             return;
         }
